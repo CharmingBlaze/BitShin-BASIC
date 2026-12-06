@@ -120,7 +120,7 @@ The 32 features the spec will not compromise on for 1.0. **25 of 32 are done.**
 | 0.5 Production pipeline | Asset optimization, export system, build profiles, profilers, platform compatibility, plugins | **Partial:** mesh optimization and export done; no profiles, profilers, or plugins |
 | 1.0 Production release | Stable language and API, complete docs, reliable export, automated tests, compatibility testing, example games, production editor | **Not yet:** 25 of 32 checklist items |
 
-`moon version` already reports 1.0.0 for the runtime. Against this spec, the product is between 0.4 and 0.5: the engine is ahead, the editor and tooling are behind.
+`moon version` already reports 2.0.0 for the runtime. Against this spec, the product is between 0.4 and 0.5: the engine is ahead, the editor and tooling are behind.
 
 ## The plan
 

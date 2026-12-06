@@ -6,7 +6,7 @@ This page takes you from the download to a game you can share. It covers the Win
 
 ## 1. Install
 
-1. Unzip `moonBASIC-1.0.0-windows-amd64.zip` somewhere you keep programs, such as `Documents\moonBASIC` or `C:\moonBASIC`.
+1. Unzip `moonBASIC-2.0.0-windows-amd64.zip` somewhere you keep programs, such as `Documents\moonBASIC` or `C:\moonBASIC`.
 2. Open the folder and double-click **moonBASIC.exe**.
 
 There is no installer, and nothing is added to the system. To uninstall, delete the folder (and, if you like, the two folders under [Where moonBASIC keeps things](#where-moonbasic-keeps-things)).

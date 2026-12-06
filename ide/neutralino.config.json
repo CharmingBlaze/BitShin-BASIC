@@ -1,6 +1,6 @@
 {
   "applicationId": "js.moonbasic.ide",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "defaultMode": "window",
   "port": 0,
   "enableServer": true,

@@ -146,4 +146,4 @@ IDE: `scripts/build_ide.ps1` (Windows). That script builds the frontend and `moo
 
 ## Version
 
-`moon version` is **1.0.0**. See [STATUS.md](STATUS.md) for Real vs Partial vs not-in-product.
+`moon version` is **2.0.0**. See [STATUS.md](STATUS.md) for Real vs Partial vs not-in-product.

@@ -1,6 +1,6 @@
 # moonBASIC
 
-BASIC for small 3D and 2D games. The window, meshes, and physics are this runtime (G3N, Ebiten, Jolt). `moon version` is **1.0.0**. Raylib command names are not part of this language.
+BASIC for small 3D and 2D games. The window, meshes, and physics are this runtime (G3N, Ebiten, Jolt). `moon version` is **2.0.0**. Raylib command names are not part of this language.
 
 - **3D graphics:** [G3N](https://github.com/g3n/engine) + go-gl. **Runs on OpenGL 3.3.** GL 4.x (compute, SSBO, tessellation) is optional and feature-detected — old GPUs skip those commands instead of refusing to start. See [docs/GRAPHICS.md](docs/GRAPHICS.md).
 - **Numerics:** [Gonum](https://www.gonum.org/) for FBM / SH / batch transforms. G3N scene types stay `math32`.
@@ -241,7 +241,7 @@ This workspace maps `*.mb` → language id `moonbasic` (`.vscode/settings.json`)
 - [docs/ANIMATION.md](docs/ANIMATION.md) — blend trees, phase sync, crossfades
 - [docs/MODERN_GAME_HELPERS.md](docs/MODERN_GAME_HELPERS.md) — FPS/TPS, tweens, grab / beam / projectile
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — packages and Flip
-- [docs/STATUS.md](docs/STATUS.md) — Real / Partial / not in product (**1.0.0**)
+- [docs/STATUS.md](docs/STATUS.md) — Real / Partial / not in product (**2.0.0**)
 - [docs/ROADMAP.md](docs/ROADMAP.md) — the full engine spec as a checklist: what is done, partial, and missing
 - [docs/RELEASE.md](docs/RELEASE.md) — portable `moon build` folders
 - [docs/COMPAT.md](docs/COMPAT.md) — OpenGL 3.3 required / 4.x optional
