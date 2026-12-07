@@ -56,3 +56,5 @@ require (
 replace github.com/g3n/engine => ./third_party/g3n
 
 replace github.com/go-gl/glfw/v3.3/glfw => ./third_party/go-gl-glfw
+
+replace github.com/hajimehoshi/ebiten/v2 => ./third_party/ebiten

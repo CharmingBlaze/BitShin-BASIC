@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -179,6 +180,9 @@ func (w *World) graphics2D(width, height int) (value.Value, error) {
 }
 
 func (w *World) loop2D(in *interp.Interp) error {
+	if err := ebiten.InitError(); err != nil {
+		return fmt.Errorf("Graphics2D: cannot open a window (%v); on Linux run it with an X display, or headless with -headless", err)
+	}
 	ebiten.SetWindowSize(w.scrW, w.scrH)
 	ebiten.SetWindowTitle(w.title)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)

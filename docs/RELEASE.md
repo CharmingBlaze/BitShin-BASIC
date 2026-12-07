@@ -32,7 +32,7 @@ Every target compiles on its own OS, because the runtime is CGO (GLFW, ImGui, Jo
 - **A machine or VM** with that OS, Go, and a C compiler, then `moon build game.mb` there.
 - **Linux from source**: GCC 13, because the Jolt libraries from jolt-go are built with GCC 13 link-time optimization and another GCC refuses to link them (Ubuntu 24.04 has it; elsewhere install `g++-13` and set `CC=gcc-13 CXX=g++-13`). Then `sudo apt install libgl1-mesa-dev xorg-dev libasound2-dev` (Debian/Ubuntu), then `sh scripts/build.sh` for `moon` and `moonsls`, `sh scripts/build_ide.sh` for the IDE, `sh scripts/package_sdk.sh` for the SDK folder and `.tar.gz`. macOS needs only the Xcode command line tools.
 
-On Linux and macOS the IDE window has the system frame, and the open/save dialogs are the system ones.
+On Linux and macOS the IDE window has the system frame, and the open/save dialogs are the system ones. On a Linux machine with no display (a server, SSH), `moon build`, the language server, and `-headless` games work; opening a window (`Graphics2D`, `Graphics3D`) needs X, which `xvfb-run` can provide.
 
 ### macOS apps
 

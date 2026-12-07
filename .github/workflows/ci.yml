@@ -27,7 +27,7 @@ jobs:
           go-version: "1.25"
       - name: Linux headers (GL, X11, ALSA)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev xvfb
       - name: Stage Jolt libraries
         run: go mod download github.com/bbitechnologies/jolt-go && go run ./internal/joltstage/cmd/stagejolt
       - name: Vet language packages
@@ -40,3 +40,14 @@ jobs:
         run: go build -o moon ./cmd/moon
       - name: Version
         run: ./moon version
+      - name: Headless run, no display
+        run: MOON_SMOKE_FRAMES=10 ./moon run -headless examples/draw2d.mb
+      - name: Windowed runs (2D, 3D, ImGui)
+        shell: bash
+        run: |
+          # Linux runners have no display: a virtual X server with Mesa's software GL
+          run=""; [ "$RUNNER_OS" = Linux ] && run="xvfb-run -a -s '-screen 0 1280x720x24'"
+          for e in draw2d bounce gui_demo; do
+            echo "== $e"
+            eval MOON_SMOKE_FRAMES=10 $run ./moon run examples/$e.mb
+          done
