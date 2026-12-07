@@ -3,10 +3,9 @@ package runtime
 import (
 	"fmt"
 	"math"
-	"math/rand"
 	"sort"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/value"
 )
@@ -84,9 +83,9 @@ func (c *camera2D) viewSize(w *World) (int, int) {
 }
 
 // geoM maps world coordinates to window pixels.
-func (c *camera2D) geoM(w *World) ebiten.GeoM {
+func (c *camera2D) geoM(w *World) gfx2d.GeoM {
 	x, y, vw, vh := c.viewport(w)
-	var m ebiten.GeoM
+	var m gfx2d.GeoM
 	m.Translate(-(c.cx + c.shakeX), -(c.cy + c.shakeY))
 	m.Rotate(-c.rot * math.Pi / 180)
 	z := c.zoom
@@ -184,8 +183,8 @@ func (w *World) tickCameras2D() {
 			c.shakeLeft -= dt
 			fade := math.Max(c.shakeLeft, 0) / math.Max(c.shakeTime, 1e-6)
 			amp := c.shakeAmp * fade * fade
-			c.shakeX = (rand.Float64()*2 - 1) * amp
-			c.shakeY = (rand.Float64()*2 - 1) * amp
+			c.shakeX = (simRand()*2 - 1) * amp
+			c.shakeY = (simRand()*2 - 1) * amp
 		}
 	}
 }

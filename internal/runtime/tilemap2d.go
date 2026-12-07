@@ -16,8 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/value"
 )
@@ -46,7 +45,7 @@ type tileLayer struct {
 // tileSet is one atlas image. Tiles count from firstGID in reading order.
 type tileSet struct {
 	firstGID       int
-	img            *ebiten.Image
+	img            *gfx2d.Image
 	tw, th         int
 	cols, count    int
 	margin, spacng int
@@ -106,7 +105,7 @@ func (tm *tileMap) frameAt(id int, t float64) int {
 }
 
 // tileSource finds the atlas and rectangle for a tile id.
-func (w *World) tileSource(tm *tileMap, id int) (*ebiten.Image, int, int, int, int) {
+func (w *World) tileSource(tm *tileMap, id int) (*gfx2d.Image, int, int, int, int) {
 	if len(tm.sets) > 0 {
 		var set *tileSet
 		for _, s := range tm.sets {
@@ -139,7 +138,7 @@ func (w *World) tileSource(tm *tileMap, id int) (*ebiten.Image, int, int, int, i
 
 // drawTileLayer draws the cells camera c can see. Tiles taller than the
 // grid sit on the cell's bottom edge, as in Tiled.
-func (w *World) drawTileLayer(dst *ebiten.Image, c *camera2D, tm *tileMap, l *tileLayer, ox, oy float64) {
+func (w *World) drawTileLayer(dst *gfx2d.Image, c *camera2D, tm *tileMap, l *tileLayer, ox, oy float64) {
 	if l == nil || !l.visible || l.opacity <= 0 {
 		return
 	}
@@ -164,7 +163,7 @@ func (w *World) drawTileLayer(dst *ebiten.Image, c *camera2D, tm *tileMap, l *ti
 			id = tm.frameAt(id, w.tileClock)
 			px, py := ox+float64(x*tm.tw), oy+float64(y*tm.th)
 			img, sx, sy, sw, sh := w.tileSource(tm, id)
-			opt := &ebiten.DrawImageOptions{}
+			opt := &gfx2d.DrawImageOptions{}
 			if img == nil {
 				// No atlas: a coloured block per id, as before.
 				opt.GeoM.Scale(float64(tm.tw-1), float64(tm.th-1))
@@ -175,10 +174,10 @@ func (w *World) drawTileLayer(dst *ebiten.Image, c *camera2D, tm *tileMap, l *ti
 				dst.DrawImage(w.whitePixel(), opt)
 				continue
 			}
-			src := img.SubImage(rectXYWH(sx, sy, sw, sh)).(*ebiten.Image)
+			src := img.SubImage(rectXYWH(sx, sy, sw, sh))
 			opt.GeoM.Translate(-float64(sw)/2, -float64(sh)/2)
 			if cell&tileFlipD != 0 {
-				var d ebiten.GeoM
+				var d gfx2d.GeoM
 				d.SetElement(0, 0, 0)
 				d.SetElement(0, 1, 1)
 				d.SetElement(1, 0, 1)
@@ -335,8 +334,8 @@ type tiledMap struct {
 	Layers     []tiledLayer `json:"layers" xml:",any"`
 }
 
-func (w *World) loadEbitenImage(path string) (*ebiten.Image, error) {
-	img, _, err := ebitenutil.NewImageFromFile(path)
+func (w *World) loadImage2D(path string) (*gfx2d.Image, error) {
+	img, _, err := gfx2d.NewImageFromFile(path)
 	return img, err
 }
 
@@ -516,7 +515,7 @@ func (w *World) addTiledSet(tm *tileMap, ts tiledSet, dir string) error {
 		return fmt.Errorf("tileset at gid %d has no single image (image collections are not supported)", ts.FirstGID)
 	}
 	full := filepath.Join(dir, imgPath)
-	img, err := w.loadEbitenImage(full)
+	img, err := w.loadImage2D(full)
 	if err != nil {
 		return fmt.Errorf("tileset image %s: %w", imgPath, err)
 	}

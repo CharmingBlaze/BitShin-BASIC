@@ -3003,6 +3003,9 @@ func (in *Interp) resumeCoros() {
 func radToDeg(r float64) float64 { return r * 180 / math.Pi }
 
 func entropySeed() (uint64, uint64) {
+	if os.Getenv("MOON_FIXED_DT") != "" {
+		return 1, 2 // repeatable snapshots: Rnd draws the same numbers every run
+	}
 	var b [16]byte
 	if _, err := cryptorand.Read(b[:]); err != nil {
 		n := uint64(time.Now().UnixNano())

@@ -194,7 +194,7 @@ func TestPollHeldKeyFalseWithoutWindow(t *testing.T) {
 	}
 }
 
-func TestPollEbitenDoesNotKeepEscapeBeforeFlip(t *testing.T) {
+func TestEscapeNotKeptBeforeFlip(t *testing.T) {
 	w := New(".")
 	w.keys[KeyEscape] = true
 	w.hits[KeyEscape] = true

@@ -6,8 +6,7 @@ import (
 	"image/color"
 	"os"
 
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/value"
 )
@@ -36,7 +35,7 @@ func (w *World) twoDCommands(n func(func([]value.Value) (value.Value, error)) cm
 			id := w.nextImg
 			w.nextImg++
 			if w.mode2D {
-				img, _, err := ebitenutil.NewImageFromFile(path)
+				img, _, err := gfx2d.NewImageFromFile(path)
 				if err != nil {
 					return value.Value{}, err
 				}
@@ -115,7 +114,7 @@ func (w *World) twoDCommands(n func(func([]value.Value) (value.Value, error)) cm
 			return z()
 		}),
 		"createsprite": need2(func(a []value.Value) (value.Value, error) {
-			var img *ebiten.Image
+			var img *gfx2d.Image
 			if im := w.images[argI(a, 0, 0)]; im != nil {
 				img = im.img
 			} else {

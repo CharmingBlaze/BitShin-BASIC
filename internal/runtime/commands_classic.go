@@ -6,7 +6,6 @@ import (
 
 	"github.com/g3n/engine/window"
 	"github.com/go-gl/glfw/v3.3/glfw"
-	"github.com/hajimehoshi/ebiten/v2"
 
 	"moonbasic/internal/value"
 )
@@ -286,9 +285,7 @@ func (w *World) classic3DCommands(n func(func([]value.Value) (value.Value, error
 			if noGrab() {
 				return z()
 			}
-			if w.mode2D {
-				ebiten.SetCursorMode(ebiten.CursorModeHidden)
-			} else if w.app != nil {
+			if w.app != nil {
 				if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
 					gw.SetInputMode(glfw.CursorMode, glfw.CursorHidden)
 				}
@@ -296,9 +293,7 @@ func (w *World) classic3DCommands(n func(func([]value.Value) (value.Value, error
 			return z()
 		}),
 		"showpointer": n(func(a []value.Value) (value.Value, error) {
-			if w.mode2D {
-				ebiten.SetCursorMode(ebiten.CursorModeVisible)
-			} else if w.app != nil {
+			if w.app != nil {
 				if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
 					gw.SetInputMode(glfw.CursorMode, glfw.CursorNormal)
 				}
