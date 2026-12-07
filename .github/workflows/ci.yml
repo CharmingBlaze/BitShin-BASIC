@@ -47,7 +47,11 @@ jobs:
         run: |
           # Linux runners have no display: a virtual X server with Mesa's software GL
           run=""; [ "$RUNNER_OS" = Linux ] && run="xvfb-run -a -s '-screen 0 1280x720x24'"
+          # MESA_DEBUG makes Mesa name the GL call behind any error it reports.
+          export MESA_DEBUG=1
+          fail=0
           for e in draw2d bounce gui_demo; do
             echo "== $e"
-            eval MOON_SMOKE_FRAMES=10 $run ./moon run examples/$e.mb
+            eval MOON_SMOKE_FRAMES=10 $run ./moon run examples/$e.mb || fail=1
           done
+          exit $fail
