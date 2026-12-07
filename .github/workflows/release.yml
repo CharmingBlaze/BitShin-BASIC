@@ -1,5 +1,5 @@
 # Builds moonBASIC on each OS it ships for (CGO: every target compiles on its
-# own runner), the Linux Flatpak, and optionally one game for every OS.
+# own runner), the Linux Flatpak and AppImage, and optionally one game for every OS.
 #
 # Runs on pull requests, on a pushed tag like v2.0.1, and from the Actions tab
 # (Run workflow; that button appears once this file is on the default branch).
@@ -66,6 +66,11 @@ jobs:
       - name: SDK (Linux, macOS)
         if: runner.os != 'Windows'
         run: sh scripts/package_sdk.sh
+      - name: AppImage (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sh packaging/appimage/build.sh dist/moonBASIC-*-linux-amd64
+          APPIMAGE_EXTRACT_AND_RUN=1 dist/moonBASIC-x86_64.AppImage moon version
 
       - name: Game for this OS
         if: inputs.game != ''
@@ -78,6 +83,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*.tar.gz
+            dist/*.AppImage
             dist/game-*/
           if-no-files-found: error
 

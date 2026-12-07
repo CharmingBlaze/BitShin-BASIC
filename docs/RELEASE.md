@@ -28,7 +28,7 @@ moonBASIC runs on Windows (amd64), Linux (amd64), and macOS (Apple silicon and I
 
 Every target compiles on its own OS, because the runtime is CGO (GLFW, ImGui, Jolt). Three ways to get a build for an OS you are not on:
 
-- **The release workflow.** `.github/workflows/release.yml` builds the SDK and the sample games on Windows, Linux, and macOS (Apple silicon and Intel) runners, and the Linux Flatpak. Open the repository on GitHub, **Actions → release → Run workflow**. To build your own game for every OS, put its script in the **game** box (`games/hunter/main.mb`). A pushed `v*` tag runs it too. The builds are the run's artifacts.
+- **The release workflow.** `.github/workflows/release.yml` builds the SDK and the sample games on Windows, Linux, and macOS (Apple silicon and Intel) runners, and the Linux Flatpak and AppImage. Open the repository on GitHub, **Actions → release → Run workflow**. To build your own game for every OS, put its script in the **game** box (`games/hunter/main.mb`). A pushed `v*` tag runs it too. The builds are the run's artifacts.
 - **A machine or VM** with that OS, Go, and a C compiler, then `moon build game.mb` there.
 - **Linux from source**: GCC 13, because the Jolt libraries from jolt-go are built with GCC 13 link-time optimization and another GCC refuses to link them (Ubuntu 24.04 has it; elsewhere install `g++-13` and set `CC=gcc-13 CXX=g++-13`). Then `sudo apt install libgl1-mesa-dev xorg-dev libasound2-dev` (Debian/Ubuntu), then `sh scripts/build.sh` for `moon` and `moonsls`, `sh scripts/build_ide.sh` for the IDE, `sh scripts/package_sdk.sh` for the SDK folder and `.tar.gz`. macOS needs only the Xcode command line tools.
 
@@ -43,6 +43,10 @@ Builds are signed ad hoc, not notarized: on another Mac, the first launch needs 
 ### Flatpak
 
 `packaging/flatpak/io.github.CharmingBlaze.moonBASIC.yml` wraps the Linux SDK (GNOME 47 runtime, for the IDE's WebKitGTK window). The release workflow builds `moonBASIC.flatpak`; to build it yourself, follow the comment at the top of the manifest. Install with `flatpak install moonBASIC.flatpak`, run with `flatpak run io.github.CharmingBlaze.moonBASIC`. The app can read and write your home folder, open X11 windows for games, play sound, and use the network.
+
+### AppImage
+
+`packaging/appimage/build.sh <linux SDK folder>` packs the SDK into `dist/moonBASIC-x86_64.AppImage`; the release workflow builds it too. It needs `appimagetool`, and downloads it when it is not on `PATH`. Make the file executable and run it for the IDE, or `./moonBASIC-x86_64.AppImage moon run game.mb` for the command line. The IDE window uses the system's WebKitGTK (`libwebkit2gtk-4.1`, installed on most desktops), and games the system's OpenGL, X11, and ALSA, as with the tarball.
 
 ### Prebuilt packaging
 
