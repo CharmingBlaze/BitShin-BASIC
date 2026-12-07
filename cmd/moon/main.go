@@ -37,7 +37,7 @@ func main() {
 		os.Exit(runBoot(args))
 	}
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
-		fmt.Print(`moonBASIC — Blitz3D-style BASIC (G3N 3D, Ebiten 2D)
+		fmt.Print(`moonBASIC — Blitz3D-style BASIC (G3N 3D, OpenGL 2D)
 
 Usage:
   moon <program.mb> [-debug] [-break 10,20] [-debugjson] [-watch] [-headless]
@@ -64,7 +64,7 @@ Usage:
   moon shader <file.glsl> [stage]  Validate GLSL (optional SPIR-V)
   moon smoke [dir|file] [-frames 180] [-timeout 90s] [-run name]
                                  Run each program hidden for N frames; fail on GL errors, crashes, hangs
-  moon snapshot [dir] [-update] [-frame 90] [-run name]
+  moon snapshot [-update] [-frame 90] [-run name] [-src examples] [dir]
   moon bench [-o report.txt] [-seconds 30] [-pack bench.zip]
                                  Draw each scene and compare it with its reference image
 

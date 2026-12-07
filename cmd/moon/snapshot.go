@@ -28,13 +28,15 @@ const (
 
 // runSnapshot draws each scene in the render folder and compares one frame
 // with the PNG beside it. Time is fixed and the window hidden, so a repeat
-// run draws the same picture. -update rewrites the references.
+// run draws the same picture. -update rewrites the references. With -src,
+// the folder holds only references and each scene is src/<name>.mb.
 func runSnapshot(args []string) error {
 	fs := flag.NewFlagSet("snapshot", flag.ContinueOnError)
 	update := fs.Bool("update", false, "write new reference images")
 	frame := fs.Int("frame", 90, "frame to compare")
 	timeout := fs.Duration("timeout", 90*time.Second, "time limit per scene")
 	match := fs.String("run", "", "only scenes whose name contains this")
+	src := fs.String("src", "", "folder of the scenes, when the references are kept apart")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -43,6 +45,13 @@ func runSnapshot(args []string) error {
 		dir = fs.Arg(0)
 	}
 	scenes, _ := filepath.Glob(filepath.Join(dir, "*.mb"))
+	if *src != "" {
+		refs, _ := filepath.Glob(filepath.Join(dir, "*.png"))
+		scenes = scenes[:0]
+		for _, r := range refs {
+			scenes = append(scenes, filepath.Join(*src, strings.TrimSuffix(filepath.Base(r), ".png")+".mb"))
+		}
+	}
 	sort.Strings(scenes)
 	self, err := os.Executable()
 	if err != nil {
@@ -66,7 +75,7 @@ func runSnapshot(args []string) error {
 			bad = append(bad, name)
 			continue
 		}
-		ref := strings.TrimSuffix(scene, ".mb") + ".png"
+		ref := filepath.Join(dir, name+".png")
 		if *update {
 			b, err := os.ReadFile(actual)
 			if err == nil {

@@ -286,7 +286,9 @@ Colors tuned for the old path need re-tuning, usually lighter. It needs the post
 
 After a change you meant to make, run `moon snapshot -update` and look at the new images before keeping them. The references were drawn on a Radeon 780M. Other GPUs have not been compared against them.
 
-`MOON_FIXED_DT=s` makes every frame last `s` seconds; snapshots use it, and it works with any run.
+`moon snapshot -src examples cmd/moon/testdata/render2d` does the same for the 2D examples, whose references are kept apart from the scenes. They were drawn by the Ebiten renderer 2D used before `internal/gfx2d`.
+
+`MOON_FIXED_DT=s` makes every frame last `s` seconds and seeds `Rnd`, camera shake, and particles, so a run repeats exactly; snapshots use it, and it works with any run.
 
 ## Retro geometry
 
