@@ -58,7 +58,7 @@ if [ "$os" = darwin ]; then
 	<key>CFBundleVersion</key><string>$version</string>
 	<key>CFBundleIconFile</key><string>moonBASIC.icns</string>
 	<key>NSHighResolutionCapable</key><true/>
-	<key>LSMinimumSystemVersion</key><string>11.0</string>
+	<key>LSMinimumSystemVersion</key><string>12.0</string>
 </dict>
 </plist>
 PLIST

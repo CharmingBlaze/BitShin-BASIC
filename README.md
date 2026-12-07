@@ -32,7 +32,7 @@ Wend
 
 ## Install
 
-**Just want to make games?** Download the SDK zip from the releases, unzip it, and open `moonBASIC.exe`. [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) walks you from there to a game you can share. No Go or compiler needed.
+**Just want to make games?** Download the SDK for your OS from the releases: Windows zip (open `moonBASIC.exe`), Linux tarball, AppImage or Flatpak (run `moonbasic`), or macOS tarball (open `moonBASIC.app`). [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) walks you from there to a game you can share. No Go or compiler needed.
 
 ### From source
 
@@ -46,6 +46,14 @@ go build -o moon.exe ./cmd/moon
 go build -o moonsls.exe ./cmd/moonsls
 ```
 
+Linux and macOS (stages the Jolt libraries, then builds `moon` and `moonsls`; the packages each needs are in [DEVELOPMENT.md](DEVELOPMENT.md)):
+
+```sh
+sh scripts/build.sh
+```
+
+The examples below use Windows paths: on Linux and macOS run `./moon examples/spinning_cube.mb`.
+
 ### moonBASIC IDE (Neutralino + Svelte 5)
 
 Modern desktop IDE with Monaco code editor, full IntelliSense autocomplete, instant F5 run & real-time console, a debugger (breakpoints, step over/into/out, call stack, variables, watches), 790+ searchable command reference browser, symbol outline, demo gallery, and standalone game packager:
@@ -54,6 +62,8 @@ Modern desktop IDE with Monaco code editor, full IntelliSense autocomplete, inst
 .\scripts\build_ide.ps1
 .\moonbasic.exe
 ```
+
+Linux and macOS: `sh scripts/build_ide.sh`, then `./moonbasic`. The SDK for each OS and its packages (macOS `.app`, AppImage, Flatpak): [docs/RELEASE.md](docs/RELEASE.md).
 
 Projects: a folder with a `moon.json` (main script, window, scenes and assets folders, build settings). The start screen creates one from a template (Empty 3D/2D, First-person, Third-person, Platformer 2D, Top-down 2D), opens one, or reopens a recent one; F5 then runs the project's main script, and double-clicking a `.scene.json` opens it in the scene editor. See [docs/STUDIO.md](docs/STUDIO.md).
 

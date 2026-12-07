@@ -52,7 +52,7 @@ func writeMacAppInfo(app string, o buildOpts) error {
 	<key>CFBundleShortVersionString</key><string>` + esc(version) + `</string>
 	<key>CFBundleVersion</key><string>` + esc(version) + `</string>
 	<key>NSHighResolutionCapable</key><true/>
-	<key>LSMinimumSystemVersion</key><string>11.0</string>
+	<key>LSMinimumSystemVersion</key><string>12.0</string>
 ` + iconKey + `</dict>
 </plist>
 `

@@ -1326,7 +1326,7 @@ Plugins, visual shader editor, visual scripting, networking beyond hosted rooms 
 - [x] Asset import tests — fbx_test.go, level_test.go (glTF)
 - [x] Language tests — internal/parse, internal/interp tests; example command checks
 - [ ] Performance regression tests — Missing (no benchmarks)
-- [x] Automated builds (CI) — .github/workflows/ci.yml (Linux amd64/arm64, macOS; no Windows)
+- [x] Automated builds (CI) — .github/workflows/ci.yml (Linux x86_64 and macOS: tests, plus 2D, 3D and ImGui windows under xvfb); release.yml builds the SDK on Windows, Linux and macOS
 
 ### 21. Optimization and performance
 
