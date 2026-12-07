@@ -3,6 +3,7 @@ package runtime
 import (
 	"bufio"
 	"fmt"
+	"math/rand"
 	"os"
 	"runtime/pprof"
 	"strconv"
@@ -21,7 +22,7 @@ import (
 //	MOON_NO_GRAB=1       leave the pointer and focus alone (smoke sets it)
 //	MOON_HIDDEN=1        create the 3D window hidden (smoke sets it)
 //	MOON_SHOT=n:path     save frame n as a PNG (docs and visual checks)
-//	MOON_FIXED_DT=s      every frame lasts s seconds (repeatable snapshots)
+//	MOON_FIXED_DT=s      every frame lasts s seconds, random numbers seeded (repeatable snapshots)
 //	MOON_CPUPROFILE=path write a Go CPU profile of a smoke run's frames
 //	MOON_FRAMELOG=path   write every frame's time, for `moon bench`
 
@@ -70,6 +71,23 @@ func fixedDelta() float64 {
 		return 0
 	}
 	return s
+}
+
+// fixedRNG is the effects' random source under MOON_FIXED_DT, nil otherwise.
+var fixedRNG = sync.OnceValue(func() *rand.Rand {
+	if fixedDelta() > 0 {
+		return rand.New(rand.NewSource(1))
+	}
+	return nil
+})
+
+// simRand is rand.Float64 for shake and particles: seeded, so repeatable,
+// when MOON_FIXED_DT is set (jobs run serially then).
+func simRand() float64 {
+	if r := fixedRNG(); r != nil {
+		return r.Float64()
+	}
+	return rand.Float64()
 }
 
 // noGrab is true when a script must not hide, warp, or capture the pointer,

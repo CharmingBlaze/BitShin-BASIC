@@ -14,9 +14,7 @@ import (
 	"github.com/g3n/engine/gui"
 	"github.com/g3n/engine/math32"
 	"github.com/go-gl/gl/v3.3-core/gl"
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/vector"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/interp"
 	"moonbasic/internal/value"
@@ -306,24 +304,24 @@ func (w *World) profilerOverlay3D() {
 	w.draws = append(w.draws, drawOp{kind: 1, x: float32(profX), y: gy + 61 - float32(16.7/50*60), w: profGraphW, h: 1, r: 120, g: 130, b: 150, a: 200, filled: true})
 }
 
-func (w *World) profilerOverlay2D(screen *ebiten.Image) {
+func (w *World) profilerOverlay2D(screen *gfx2d.Image) {
 	p := &w.prof
 	if !p.show {
 		return
 	}
 	lines := w.profileLines()
 	profX := w.profX()
-	vector.FillRect(screen, float32(profX-4), profY-4, profGraphW+8, float32(len(lines)*profLineH+76), color.RGBA{13, 15, 23, 200}, false)
+	gfx2d.FillRect(screen, float32(profX-4), profY-4, profGraphW+8, float32(len(lines)*profLineH+76), color.RGBA{13, 15, 23, 200}, false)
 	for i, s := range lines {
-		ebitenutil.DebugPrintAt(screen, s, profX, profY+i*profLineH)
+		gfx2d.DebugPrintAt(screen, s, profX, profY+i*profLineH)
 	}
 	gy := float32(profY + len(lines)*profLineH + 6)
 	for i := 0; i < p.filled; i++ {
 		f := p.frames[(p.idx-p.filled+i+profFrames)%profFrames]
 		h, r, g, b := profBar(f)
-		vector.FillRect(screen, float32(profX+i*3), gy+61-float32(h), 2, float32(h), color.RGBA{r, g, b, 255}, false)
+		gfx2d.FillRect(screen, float32(profX+i*3), gy+61-float32(h), 2, float32(h), color.RGBA{r, g, b, 255}, false)
 	}
-	vector.FillRect(screen, float32(profX), gy+61-float32(16.7/50*60), profGraphW, 1, color.RGBA{120, 130, 150, 200}, false)
+	gfx2d.FillRect(screen, float32(profX), gy+61-float32(16.7/50*60), profGraphW, 1, color.RGBA{120, 130, 150, 200}, false)
 }
 
 func (w *World) profilerCommands(n func(func([]value.Value) (value.Value, error)) cmd, z func() (value.Value, error)) map[string]cmd {

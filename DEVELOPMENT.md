@@ -5,7 +5,7 @@ Public name: **moonBASIC**. Module path: `moonbasic`. CLI binary: `moon.exe`, bu
 ## Prerequisites
 
 - Go toolchain
-- For `go build ./cmd/moon`: a C compiler (MinGW-w64 `gcc` on Windows) and an OpenGL driver. G3N, Ebiten, cimgui-go, and Flecs use CGO.
+- For `go build ./cmd/moon`: a C compiler (MinGW-w64 `gcc` on Windows) and an OpenGL driver. G3N, GLFW, cimgui-go, and Flecs use CGO.
 - Optional: `golangci-lint` for the config in `.golangci.yml`
 
 ### Windows
@@ -122,7 +122,8 @@ internal/parse      parser
 internal/ast        syntax tree
 internal/interp     tree-walk + Flip yield
 internal/value      dynamic values
-internal/runtime    Blitz commands, G3N, Ebiten
+internal/runtime    Blitz commands, G3N, 2D
+internal/gfx2d      2D renderer on OpenGL 3.3 core
 internal/phys3d     Jolt / fallback
 internal/phys2d     Chipmunk (jakecoffman/cp)
 internal/netenet    UDP host; ENet with -tags enet. Lobby and LAN beacons are internal/runtime

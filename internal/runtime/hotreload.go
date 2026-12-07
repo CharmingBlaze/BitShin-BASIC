@@ -13,7 +13,7 @@ import (
 
 	"github.com/g3n/engine/texture"
 	"github.com/go-gl/gl/v3.3-core/gl"
-	"github.com/hajimehoshi/ebiten/v2"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/ast"
 	"moonbasic/internal/glslang"
@@ -400,7 +400,7 @@ func (w *World) reloadImage(id int) error {
 			draw.Draw(rgba, rgba.Bounds(), m, b.Min, draw.Src)
 			im.img.WritePixels(rgba.Pix)
 		} else {
-			old, nimg := im.img, ebiten.NewImageFromImage(m)
+			old, nimg := im.img, gfx2d.NewImageFromImage(m)
 			im.img = nimg
 			for _, s := range w.sprites {
 				if s != nil && s.img == old {

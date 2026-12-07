@@ -1,15 +1,13 @@
 package runtime
 
 import (
-	"bytes"
 	"encoding/csv"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
-
+	"moonbasic/internal/gfx2d"
 	"moonbasic/internal/value"
 )
 
@@ -28,7 +26,7 @@ type tileMap struct {
 }
 
 type fontSlot struct {
-	src  *text.GoTextFaceSource
+	src  *gfx2d.FontSource
 	size float64
 }
 
@@ -236,7 +234,7 @@ func (w *World) tileCommands(n func(func([]value.Value) (value.Value, error)) cm
 			if err != nil {
 				return value.Value{}, fmt.Errorf("LoadFont: %w", err)
 			}
-			src, err := text.NewGoTextFaceSource(bytes.NewReader(raw))
+			src, err := gfx2d.NewFontSource(raw)
 			if err != nil {
 				return value.Value{}, fmt.Errorf("LoadFont: %w", err)
 			}

@@ -2,7 +2,6 @@ package runtime
 
 import (
 	"math"
-	"math/rand"
 	"strings"
 
 	"github.com/g3n/engine/core"
@@ -10,8 +9,7 @@ import (
 	"github.com/g3n/engine/graphic"
 	"github.com/g3n/engine/material"
 	"github.com/g3n/engine/math32"
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
+	"moonbasic/internal/gfx2d"
 
 	"image/color"
 )
@@ -58,7 +56,7 @@ type emitter struct {
 	cr0, cg0, cb0, ca0  float64
 	cr1, cg1, cb1, ca1  float64
 	tex                 int
-	img                 *ebiten.Image
+	img                 *gfx2d.Image
 	duration            float64
 	elapsed             float64
 	looping             bool
@@ -254,13 +252,13 @@ func (w *World) emitterOrigin(e *emitter) (x, y, z float64) {
 		x, y, z = float64(bx)+e.x, float64(by)+e.y, float64(bz)+e.z
 	}
 	if e.areaX > 0 {
-		x += (rand.Float64()*2 - 1) * e.areaX
+		x += (simRand()*2 - 1) * e.areaX
 	}
 	if e.areaY > 0 {
-		y += (rand.Float64()*2 - 1) * e.areaY
+		y += (simRand()*2 - 1) * e.areaY
 	}
 	if e.areaZ > 0 {
-		z += (rand.Float64()*2 - 1) * e.areaZ
+		z += (simRand()*2 - 1) * e.areaZ
 	}
 	return
 }
@@ -279,8 +277,8 @@ func coneVelocity(bx, by, bz, speed, coneDeg float64) (vx, vy, vz float64) {
 	if half > math.Pi {
 		half = math.Pi
 	}
-	cosA := math.Cos(rand.Float64() * half)
-	phi := rand.Float64() * math.Pi * 2
+	cosA := math.Cos(simRand() * half)
+	phi := simRand() * math.Pi * 2
 	// orthonormal basis around (dx,dy,dz)
 	ax, ay, az := 0.0, 1.0, 0.0
 	if math.Abs(dy) > 0.9 {
@@ -335,9 +333,9 @@ func (w *World) spawnParticle(e *emitter) {
 		life: e.life, max: e.life,
 	}
 	if e.style == 2 || e.style == 3 {
-		p.spin = rand.Float64() * math.Pi * 2
-		p.spinVel = (rand.Float64()*2 - 1) * 2.8
-		p.wobble = rand.Float64() * math.Pi * 2
+		p.spin = simRand() * math.Pi * 2
+		p.spinVel = (simRand()*2 - 1) * 2.8
+		p.wobble = simRand() * math.Pi * 2
 	}
 	if p.max <= 0 {
 		p.max = 0.001
@@ -396,9 +394,9 @@ func (w *World) resetWeatherFlake(e *emitter, p *particle) {
 		p.max = 0.001
 		p.life = 0.001
 	}
-	p.spin = rand.Float64() * math.Pi * 2
-	p.spinVel = (rand.Float64()*2 - 1) * 2.8
-	p.wobble = rand.Float64() * math.Pi * 2
+	p.spin = simRand() * math.Pi * 2
+	p.spinVel = (simRand()*2 - 1) * 2.8
+	p.wobble = simRand() * math.Pi * 2
 }
 
 func (w *World) emitterActive(e *emitter) bool {
@@ -544,7 +542,7 @@ func (w *World) tickEmitters(dt float32) {
 	}
 }
 
-func (w *World) drawParticles2D(screen *ebiten.Image, cam *camera2D) {
+func (w *World) drawParticles2D(screen *gfx2d.Image, cam *camera2D) {
 	if !w.mode2D {
 		return
 	}
@@ -582,7 +580,7 @@ func (w *World) drawParticles2D(screen *ebiten.Image, cam *camera2D) {
 			}
 			c := color.RGBA{u8f(cr), u8f(cg), u8f(cb), u8f(ca)}
 			if e.img != nil {
-				opt := &ebiten.DrawImageOptions{}
+				opt := &gfx2d.DrawImageOptions{}
 				b := e.img.Bounds()
 				opt.GeoM.Translate(-float64(b.Dx())/2, -float64(b.Dy())/2)
 				opt.GeoM.Scale(s/float64(b.Dx()), s*e.tall/float64(b.Dy()))
@@ -593,12 +591,12 @@ func (w *World) drawParticles2D(screen *ebiten.Image, cam *camera2D) {
 				continue
 			}
 			px, py := cm.Apply(p.x, p.y)
-			vector.FillCircle(screen, float32(px), float32(py), float32(s*zoom), c, true)
+			gfx2d.FillCircle(screen, float32(px), float32(py), float32(s*zoom), c, true)
 		}
 	}
 }
 
-func (w *World) drawFog2D(screen *ebiten.Image) {
+func (w *World) drawFog2D(screen *gfx2d.Image) {
 	if !w.mode2D || w.fogMode == 0 || screen == nil {
 		return
 	}
@@ -614,7 +612,7 @@ func (w *World) drawFog2D(screen *ebiten.Image) {
 	}
 	c := color.RGBA{u8f(float64(w.fogRGB.R)), u8f(float64(w.fogRGB.G)), u8f(float64(w.fogRGB.B)), u8f(a)}
 	b := screen.Bounds()
-	vector.FillRect(screen, 0, 0, float32(b.Dx()), float32(b.Dy()), c, true)
+	gfx2d.FillRect(screen, 0, 0, float32(b.Dx()), float32(b.Dy()), c, true)
 }
 
 func u8f(n float64) uint8 {

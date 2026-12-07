@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/go-gl/gl/v3.3-core/gl"
-	"github.com/hajimehoshi/ebiten/v2"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/value"
 )
@@ -39,9 +39,9 @@ func (w *World) captureShot(fbw, fbh int) {
 	writeShot(path, img)
 }
 
-// captureShot2D is captureShot for the Ebiten window: the drawn frame, HUD
+// captureShot2D is captureShot for the 2D screen image: the drawn frame, HUD
 // included.
-func (w *World) captureShot2D(screen *ebiten.Image) {
+func (w *World) captureShot2D(screen *gfx2d.Image) {
 	path := w.shotPath
 	if path == "" || screen == nil {
 		return

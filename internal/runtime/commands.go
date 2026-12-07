@@ -465,7 +465,7 @@ func (w *World) commandTable() map[string]cmd {
 		"renderworld": n(func(a []value.Value) (value.Value, error) { return z() }),
 		"flip": n(func(a []value.Value) (value.Value, error) {
 			defer func() { w.physStepped = false }()
-			if w.playing && w.onHost && w.app != nil && !w.mode2D {
+			if w.playing && w.onHost && w.app != nil {
 				w.tickDelta(0)
 				w.stepWorldIfIdle()
 				w.markFlip()

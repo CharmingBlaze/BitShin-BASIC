@@ -1,4 +1,4 @@
-// Package runtime implements Blitz-style commands on G3N (3D) and Ebiten (2D).
+// Package runtime implements Blitz-style commands on G3N (3D) and OpenGL (2D, internal/gfx2d).
 package runtime
 
 import (
@@ -29,7 +29,7 @@ import (
 	"github.com/g3n/engine/window"
 	"github.com/go-gl/gl/v3.3-core/gl"
 	"github.com/go-gl/glfw/v3.3/glfw"
-	"github.com/hajimehoshi/ebiten/v2"
+	"moonbasic/internal/gfx2d"
 
 	bsaudio "moonbasic/internal/audio"
 	"moonbasic/internal/interp"
@@ -281,7 +281,8 @@ type World struct {
 	tiles                            map[int]*tileMap
 	nextTile                         int
 	cams2                            map[int]*camera2D
-	white2D                          *ebiten.Image
+	white2D                          *gfx2d.Image
+	screen2D                         *gfx2d.Image // the 2D frame, scaled into the window by Present
 	tileClock                        float64 // seconds, for animated tiles
 	lit2                             *lighting2D
 	prof                             profiler
@@ -722,8 +723,43 @@ func (w *World) graphics3D(width, height, depth, mode int) (value.Value, error) 
 	w.ambient = light.NewAmbient(&math32.Color{0.28, 0.30, 0.36}, 1)
 	w.scene.Add(w.ambient)
 	w.app.Gls().ClearColor(w.clear.R, w.clear.G, w.clear.B, 1)
+	w.hookWindow()
+	if mode == 1 {
+		if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
+			gw.SetFullscreen(true)
+		}
+	}
+	w.ready = true
+	w.mode2D = false
+	w.scrW, w.scrH = width, height
+	w.focusWin = 0
+	w.renderWin = 0
+	if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
+		gw.SetShouldClose(false)
+	}
+	w.loopFrames = 0
+	w.app.beforeDestroy = w.destroyExtraWindows
+	w.detectModernGL()
+	w.defaultQuality()
+	_ = depth
+	// Blitz3D-style: shadows are on after Graphics3D. Authors call EnableShadows False.
+	w.ensureShadowOn()
+	if w.runner != nil {
+		w.runner.MarkLive()
+	}
+	return value.Num(0), nil
+}
+
+// hookWindow routes the window's input to the World. Graphics2D and
+// Graphics3D share it.
+func (w *World) hookWindow() {
 	w.app.Subscribe(window.OnWindowSize, func(evname string, ev interface{}) {
 		ww, hh := w.app.GetSize()
+		if w.mode2D {
+			// The 2D screen keeps its size; Present scales it into the window.
+			w.fireHook(w.onResize, value.Num(float64(ww)), value.Num(float64(hh)))
+			return
+		}
 		w.scrW, w.scrH = ww, hh
 		if ww > 0 && hh > 0 {
 			w.setViewport(0, 0, ww, hh)
@@ -761,6 +797,9 @@ func (w *World) graphics3D(width, height, depth, mode int) (value.Value, error) 
 	w.app.Subscribe(window.OnCursor, func(evname string, ev interface{}) {
 		e := ev.(*window.CursorEvent)
 		w.mx, w.my = e.Xpos, e.Ypos
+		if w.mode2D {
+			w.mx, w.my = w.mouseTo2D(e.Xpos, e.Ypos)
+		}
 		w.fireHook(w.onMouseFn, value.Num(float64(e.Xpos)), value.Num(float64(e.Ypos)))
 	})
 	w.app.Subscribe(window.OnScroll, func(evname string, ev interface{}) {
@@ -772,41 +811,17 @@ func (w *World) graphics3D(width, height, depth, mode int) (value.Value, error) 
 		e := ev.(*window.CharEvent)
 		w.guiChars = append(w.guiChars, e.Char)
 	})
-	if mode == 1 {
-		if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
-			gw.SetFullscreen(true)
-		}
-	}
-	w.ready = true
-	w.mode2D = false
 	if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
 		gw.SetDropCallback(func(_ *glfw.Window, names []string) {
 			st := w.extState()
 			st.dropped = append(st.dropped, names...)
 		})
-	}
-	w.scrW, w.scrH = width, height
-	w.focusWin = 0
-	w.renderWin = 0
-	if gw, ok := w.app.IWindow.(*window.GlfwWindow); ok {
-		gw.SetShouldClose(false)
 		gw.SetFocusCallback(func(_ *glfw.Window, focused bool) {
 			if focused {
 				w.focusWin = 0
 			}
 		})
 	}
-	w.loopFrames = 0
-	w.app.beforeDestroy = w.destroyExtraWindows
-	w.detectModernGL()
-	w.defaultQuality()
-	_ = depth
-	// Blitz3D-style: shadows are on after Graphics3D. Authors call EnableShadows False.
-	w.ensureShadowOn()
-	if w.runner != nil {
-		w.runner.MarkLive()
-	}
-	return value.Num(0), nil
 }
 
 // setViewport sets the GL viewport through G3N's state cache. G3N panels
@@ -1114,9 +1129,6 @@ func (w *World) meshEnt(geom *geometry.Geometry, parent int) int {
 }
 
 func (w *World) Loop(in *interp.Interp) error {
-	if w.mode2D {
-		return w.loop2D(in)
-	}
 	first := true
 	w.app.onFirstPresent = func() {
 		w.latchHeldKeys()
@@ -1177,10 +1189,6 @@ func (w *World) Loop(in *interp.Interp) error {
 }
 
 func (w *World) RenderOnce() {
-	if w.mode2D {
-		_ = w.loop2D(nil)
-		return
-	}
 	if w.app == nil {
 		return
 	}
@@ -1192,7 +1200,7 @@ func (w *World) RenderOnce() {
 }
 
 // tickDelta sets World.delta to seconds since the last Flip (or last frame).
-// Both the G3N and Ebiten loops call this before resuming the interpreter.
+// The window loop and Flip call this before resuming the interpreter.
 func (w *World) tickDelta(hint time.Duration) {
 	now := time.Now()
 	switch {
@@ -1230,7 +1238,7 @@ func (w *World) markFlip() {
 	w.tickSmoke()
 }
 
-// drainPhantomQuit drops creation leftovers (Ebiten GLFW class unregister /
+// drainPhantomQuit drops creation leftovers (GLFW window creation /
 // first-focus Escape / GLFW ShouldClose) until the first SwapBuffers+poll.
 // After presentOK it must not run — that trapped the window X.
 func (w *World) drainPhantomQuit() {
@@ -1302,6 +1310,11 @@ func (w *World) tickFX() {
 }
 
 func (w *World) render(rend *renderer.Renderer) {
+	if w.mode2D {
+		w.render2D()
+		w.paceFrame()
+		return
+	}
 	w.renderSerial++
 	w.syncSkyboxes()
 	w.syncSkyShaders()

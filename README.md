@@ -1,10 +1,10 @@
 # moonBASIC
 
-BASIC for small 3D and 2D games. The window, meshes, and physics are this runtime (G3N, Ebiten, Jolt). `moon version` is **2.0.0**. Raylib command names are not part of this language.
+BASIC for small 3D and 2D games. The window, meshes, and physics are this runtime (G3N, OpenGL 2D, Jolt). `moon version` is **2.0.0**. Raylib command names are not part of this language.
 
 - **3D graphics:** [G3N](https://github.com/g3n/engine) + go-gl. **Runs on OpenGL 3.3.** GL 4.x (compute, SSBO, tessellation) is optional and feature-detected — old GPUs skip those commands instead of refusing to start. See [docs/GRAPHICS.md](docs/GRAPHICS.md).
 - **Numerics:** [Gonum](https://www.gonum.org/) for FBM / SH / batch transforms. G3N scene types stay `math32`.
-- **2D graphics:** [Ebiten](https://github.com/hajimehoshi/ebiten)
+- **2D graphics:** OpenGL 3.3 core in the same GLFW window as 3D (`internal/gfx2d`)
 - **3D physics:** native Jolt on Windows, Linux amd64/arm64, and macOS ARM (cars, tanks, bikes, cloth, and rotated colliders). Linux and macOS link the Jolt 5.4 libraries from [jolt-go](https://github.com/bbitechnologies/jolt-go). `-tags nojolt` or another OS/arch: software fallback (`PhysicsBackend$()` = `fallback`)
 - **2D physics:** [jakecoffman/cp](https://github.com/jakecoffman/cp) (Chipmunk2D, pure Go)
 - **Network:** one player hosts, friends join on the same network. [go-enet](https://github.com/codecat/go-enet) with `-tags enet`, otherwise UDP. See [docs/NETWORK.md](docs/NETWORK.md)
@@ -65,7 +65,7 @@ Projects: a folder with a `moon.json` (main script, window, scenes and assets fo
 
 A window opens with a turning cube. Esc (`Input.KeyDown(1)`) quits.
 
-### Run draw2d (2D / Ebiten)
+### Run draw2d (2D)
 
 ```powershell
 .\moon.exe examples\draw2d.mb
@@ -136,7 +136,7 @@ Full commands: [DEVELOPMENT.md](DEVELOPMENT.md). How to change the tree: [CONTRI
 | | 3D | 2D |
 | --- | --- | --- |
 | Start | `Graphics3D w, h` | `Graphics2D w, h` (or `Graphics`) |
-| Backend | G3N | Ebiten |
+| Backend | G3N | OpenGL 2D (`internal/gfx2d`) |
 | Objects | `CreateCube`, meshes | `CreateSprite`, `DrawImage`, `Rect` |
 | Physics | Jolt / fallback + `CreateBodySphere` | Chipmunk + `CreateCircle2D` |
 | Loop | `UpdateWorld` / `RenderWorld` / `Flip` | `UpdateWorld` / `Cls` / `Flip` |
@@ -166,9 +166,9 @@ Do not mix `Graphics3D` and `Graphics2D` in one program.
 | `examples/cloth.mb` | Soft-body flag + water flow |
 | `examples/grab_beam.mb` | Convex hull, cylinder, grab/throw, laser |
 | `examples/physics3d.mb` | Raycast, impulse, character |
-| `examples/draw2d.mb` | 2D `Rect` / `Oval` (Ebiten) |
+| `examples/draw2d.mb` | 2D `Rect` / `Oval` |
 | `examples/platform64.mb` | 3D platformer (WASD + jump + coins, skybox, weather, shadows) |
-| `examples/platform2d.mb` | Ebiten + Chipmunk |
+| `examples/platform2d.mb` | 2D + Chipmunk |
 | `examples/platformer2d_physics.mb` | `CreateCharacter2D`, one-way and moving platforms, sensors, collision layers |
 | `examples/chipmunk2d.mb` | Chipmunk in a 3D view |
 | `examples/net_echo.mb` | `HostGame` / `JoinGame` / `NetSay` |

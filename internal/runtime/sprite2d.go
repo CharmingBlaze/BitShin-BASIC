@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/value"
 )
@@ -20,34 +20,34 @@ const (
 var (
 	// Source is premultiplied: multiply is src*dst + dst*(1-srcA), screen
 	// is src + dst*(1-src).
-	blendMul = ebiten.Blend{
-		BlendFactorSourceRGB:        ebiten.BlendFactorDestinationColor,
-		BlendFactorSourceAlpha:      ebiten.BlendFactorDestinationAlpha,
-		BlendFactorDestinationRGB:   ebiten.BlendFactorOneMinusSourceAlpha,
-		BlendFactorDestinationAlpha: ebiten.BlendFactorOneMinusSourceAlpha,
-		BlendOperationRGB:           ebiten.BlendOperationAdd,
-		BlendOperationAlpha:         ebiten.BlendOperationAdd,
+	blendMul = gfx2d.Blend{
+		BlendFactorSourceRGB:        gfx2d.BlendFactorDestinationColor,
+		BlendFactorSourceAlpha:      gfx2d.BlendFactorDestinationAlpha,
+		BlendFactorDestinationRGB:   gfx2d.BlendFactorOneMinusSourceAlpha,
+		BlendFactorDestinationAlpha: gfx2d.BlendFactorOneMinusSourceAlpha,
+		BlendOperationRGB:           gfx2d.BlendOperationAdd,
+		BlendOperationAlpha:         gfx2d.BlendOperationAdd,
 	}
-	blendScr = ebiten.Blend{
-		BlendFactorSourceRGB:        ebiten.BlendFactorOne,
-		BlendFactorSourceAlpha:      ebiten.BlendFactorOne,
-		BlendFactorDestinationRGB:   ebiten.BlendFactorOneMinusSourceColor,
-		BlendFactorDestinationAlpha: ebiten.BlendFactorOneMinusSourceAlpha,
-		BlendOperationRGB:           ebiten.BlendOperationAdd,
-		BlendOperationAlpha:         ebiten.BlendOperationAdd,
+	blendScr = gfx2d.Blend{
+		BlendFactorSourceRGB:        gfx2d.BlendFactorOne,
+		BlendFactorSourceAlpha:      gfx2d.BlendFactorOne,
+		BlendFactorDestinationRGB:   gfx2d.BlendFactorOneMinusSourceColor,
+		BlendFactorDestinationAlpha: gfx2d.BlendFactorOneMinusSourceAlpha,
+		BlendOperationRGB:           gfx2d.BlendOperationAdd,
+		BlendOperationAlpha:         gfx2d.BlendOperationAdd,
 	}
 )
 
-func spriteBlend(mode int) ebiten.Blend {
+func spriteBlend(mode int) gfx2d.Blend {
 	switch mode {
 	case blendAdd:
-		return ebiten.BlendLighter
+		return gfx2d.BlendLighter
 	case blendMultiply:
 		return blendMul
 	case blendScreen:
 		return blendScr
 	}
-	return ebiten.BlendSourceOver
+	return gfx2d.BlendSourceOver
 }
 
 func blendMode(name string, n int) (int, bool) {
@@ -70,11 +70,11 @@ func blendMode(name string, n int) (int, bool) {
 
 // frameImage is the part of the sprite's image it draws: its source
 // rectangle, else its sheet frame, else the whole image.
-func (s *ebiSprite) frameImage() (*ebiten.Image, int, int) {
+func (s *ebiSprite) frameImage() (*gfx2d.Image, int, int) {
 	src := s.img
 	bw, bh := src.Bounds().Dx(), src.Bounds().Dy()
 	if s.uw > 0 && s.uh > 0 {
-		return src.SubImage(rectXYWH(s.ux, s.uy, s.uw, s.uh)).(*ebiten.Image), s.uw, s.uh
+		return src.SubImage(rectXYWH(s.ux, s.uy, s.uw, s.uh)), s.uw, s.uh
 	}
 	if s.fw > 0 && s.fh > 0 {
 		cols := bw / s.fw
@@ -87,7 +87,7 @@ func (s *ebiSprite) frameImage() (*ebiten.Image, int, int) {
 		}
 		sx, sy := (fr%cols)*s.fw, (fr/cols)*s.fh
 		if sx+s.fw <= bw && sy+s.fh <= bh {
-			return src.SubImage(rectXYWH(sx, sy, s.fw, s.fh)).(*ebiten.Image), s.fw, s.fh
+			return src.SubImage(rectXYWH(sx, sy, s.fw, s.fh)), s.fw, s.fh
 		}
 	}
 	return src, bw, bh
@@ -114,7 +114,7 @@ func (w *World) spriteWorld(s *ebiSprite, depth int) (x, y, rot, sx, sy float64)
 	return px + lx*cos - ly*sin, py + lx*sin + ly*cos, prot + s.rot, sx * psx, sy * psy
 }
 
-func (w *World) whitePixel() *ebiten.Image {
+func (w *World) whitePixel() *gfx2d.Image {
 	if w.white2D == nil {
 		w.white2D = w.solidImage(1, 1, 255, 255, 255)
 	}

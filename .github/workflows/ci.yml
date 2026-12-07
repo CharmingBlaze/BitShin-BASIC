@@ -55,3 +55,10 @@ jobs:
             eval MOON_SMOKE_FRAMES=10 $run ./moon run examples/$e.mb || fail=1
           done
           exit $fail
+      - name: 2D examples match their reference frames
+        shell: bash
+        run: |
+          # References were drawn by the old Ebiten renderer; see cmd/moon/testdata/render2d/README.md
+          run=""; [ "$RUNNER_OS" = Linux ] && run="xvfb-run -a -s '-screen 0 1280x720x24'"
+          export MESA_DEBUG=1
+          eval $run ./moon snapshot -src examples cmd/moon/testdata/render2d

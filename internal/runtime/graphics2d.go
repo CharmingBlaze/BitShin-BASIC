@@ -8,18 +8,15 @@ import (
 	"sort"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
+	"github.com/go-gl/gl/v3.3-core/gl"
 
-	"moonbasic/internal/interp"
+	"moonbasic/internal/gfx2d"
+
 	"moonbasic/internal/value"
 )
 
 type ebiImage struct {
-	img   *ebiten.Image
+	img   *gfx2d.Image
 	src   image.Image
 	glTex uint32
 	mid   bool
@@ -28,7 +25,7 @@ type ebiImage struct {
 }
 
 type ebiSprite struct {
-	img                 *ebiten.Image
+	img                 *gfx2d.Image
 	id                  int
 	x, y                float64
 	rot, sx, sy         float64
@@ -58,7 +55,7 @@ type spriteMark struct {
 
 type drawOp struct {
 	kind           int // 0 image, 1 rect, 2 oval, 3 line, 4 text
-	img            *ebiten.Image
+	img            *gfx2d.Image
 	imgID          int
 	glTex          uint32
 	texW, texH     int
@@ -73,96 +70,6 @@ type drawOp struct {
 	layer          int
 }
 
-var ebiKeys = map[int]ebiten.Key{
-	KeyEscape: ebiten.KeyEscape, KeySpace: ebiten.KeySpace, KeyEnter: ebiten.KeyEnter,
-	KeyTab: ebiten.KeyTab, KeyBackspace: ebiten.KeyBackspace,
-	KeyA: ebiten.KeyA, KeyB: ebiten.KeyB, KeyC: ebiten.KeyC, KeyD: ebiten.KeyD,
-	KeyE: ebiten.KeyE, KeyF: ebiten.KeyF, KeyG: ebiten.KeyG, KeyH: ebiten.KeyH,
-	KeyI: ebiten.KeyI, KeyJ: ebiten.KeyJ, KeyK: ebiten.KeyK, KeyL: ebiten.KeyL,
-	KeyM: ebiten.KeyM, KeyN: ebiten.KeyN, KeyO: ebiten.KeyO, KeyP: ebiten.KeyP,
-	KeyQ: ebiten.KeyQ, KeyR: ebiten.KeyR, KeyS: ebiten.KeyS, KeyT: ebiten.KeyT,
-	KeyU: ebiten.KeyU, KeyV: ebiten.KeyV, KeyW: ebiten.KeyW, KeyX: ebiten.KeyX,
-	KeyY: ebiten.KeyY, KeyZ: ebiten.KeyZ,
-	Key0: ebiten.Key0, Key1: ebiten.Key1, Key2: ebiten.Key2, Key3: ebiten.Key3,
-	Key4: ebiten.Key4, Key5: ebiten.Key5, Key6: ebiten.Key6, Key7: ebiten.Key7,
-	Key8: ebiten.Key8, Key9: ebiten.Key9,
-	KeyUp: ebiten.KeyUp, KeyDown: ebiten.KeyDown, KeyLeft: ebiten.KeyLeft, KeyRight: ebiten.KeyRight,
-	KeyLShift: ebiten.KeyShift, KeyRShift: ebiten.KeyShiftRight,
-	KeyLControl: ebiten.KeyControl, KeyRControl: ebiten.KeyControlRight,
-}
-
-type ebiGame struct {
-	w     *World
-	in    *interp.Interp
-	first bool
-}
-
-func (g *ebiGame) Update() error {
-	g.w.pollEbitenInput()
-	if g.w.presented && !g.w.presentOK {
-		g.w.latchHeldKeys()
-		g.w.drainPhantomQuit()
-		if g.w.heldAtFlip[KeyEscape] || g.w.keys[KeyEscape] {
-			g.w.escapeLatch = true
-			g.w.clearHeldKey(KeyEscape)
-			g.w.heldAtFlip[KeyEscape] = true
-		}
-		g.w.presentOK = true
-	}
-	g.w.noteMouse()
-	g.w.loopFrames++
-	tps := ebiten.ActualTPS()
-	if tps > 1 {
-		g.w.tickDelta(time.Duration(float64(time.Second) / tps))
-	} else {
-		g.w.tickDelta(0)
-	}
-	if !g.first {
-		g.w.draws = g.w.draws[:0]
-	}
-	if g.in == nil {
-		return ebiten.Termination
-	}
-	g.w.pollHotReload()
-	if !g.first {
-		g.w.prof.scriptBegin()
-		err := g.in.Run()
-		g.w.prof.scriptEnd()
-		g.w.emitProf()
-		if err != nil {
-			return err
-		}
-	}
-	g.first = false
-	g.w.tickFX()
-	g.w.tickSpriteAnims()
-	g.w.tickCameras2D()
-	g.w.tileClock += g.w.delta
-	if g.in.Done() || g.w.quit {
-		return ebiten.Termination
-	}
-	return nil
-}
-
-func (g *ebiGame) Draw(screen *ebiten.Image) {
-	screen.Fill(color.RGBA{g.w.clsRGB[0], g.w.clsRGB[1], g.w.clsRGB[2], 255})
-	p := &g.w.prof
-	p.frameStart()
-	p.renderStart = time.Now()
-	p.sampleMemory(g.w.loopFrames)
-	g.w.draw2D(screen)
-	p.rend = smooth(p.rend, ms(time.Since(p.renderStart)))
-	g.w.profilerOverlay2D(screen)
-	g.w.captureShot2D(screen)
-}
-
-func (g *ebiGame) Layout(ow, oh int) (int, int) {
-	if g.w.scrW <= 0 {
-		return 800, 600
-	}
-	return g.w.scrW, g.w.scrH
-}
-
 func (w *World) graphics2D(width, height int) (value.Value, error) {
 	if width <= 0 {
 		width = 800
@@ -172,6 +79,29 @@ func (w *World) graphics2D(width, height int) (value.Value, error) {
 	}
 	w.scrW, w.scrH = width, height
 	w.mode2D = true
+	if w.app == nil {
+		host, err := startG3N(w.title, width, height)
+		if err != nil {
+			return value.Value{}, fmt.Errorf("Graphics2D: cannot open a window (%v); on Linux run it with an X display, or headless with -headless", err)
+		}
+		w.app = host
+		w.hookWindow()
+		if gw := w.glfwWin(); gw != nil {
+			gw.SetShouldClose(false)
+			gw.SetSwapInterval(1) // vsync, as the 2D mode always had
+		}
+		w.app.beforeDestroy = w.destroyExtraWindows
+		w.loopFrames = 0
+	}
+	if err := gl.Init(); err != nil {
+		return value.Value{}, fmt.Errorf("Graphics2D: OpenGL: %w", err)
+	}
+	if err := gfx2d.Init(); err != nil {
+		return value.Value{}, fmt.Errorf("Graphics2D: %w", err)
+	}
+	if gw := w.glfwWin(); gw != nil {
+		gw.SetSize(width, height)
+	}
 	w.ready = true
 	if w.runner != nil {
 		w.runner.MarkLive()
@@ -179,66 +109,52 @@ func (w *World) graphics2D(width, height int) (value.Value, error) {
 	return value.Num(0), nil
 }
 
-func (w *World) loop2D(in *interp.Interp) error {
-	if err := ebiten.InitError(); err != nil {
-		return fmt.Errorf("Graphics2D: cannot open a window (%v); on Linux run it with an X display, or headless with -headless", err)
+// mouseTo2D maps a window point to the 2D screen, which Present scales and
+// letterboxes into the window.
+func (w *World) mouseTo2D(x, y float32) (float32, float32) {
+	gw := w.glfwWin()
+	if gw == nil {
+		return x, y
 	}
-	ebiten.SetWindowSize(w.scrW, w.scrH)
-	ebiten.SetWindowTitle(w.title)
-	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	g := &ebiGame{w: w, in: in, first: true}
-	if err := ebiten.RunGame(g); err != nil && err != ebiten.Termination {
-		return err
-	}
-	if in != nil {
-		return in.Err()
-	}
-	return nil
+	ww, wh := gw.Window.GetSize()
+	sw, sh := w.screenSize2D()
+	mx, my := gfx2d.WindowToScreen(float64(x), float64(y), ww, wh, sw, sh)
+	return float32(mx), float32(my)
 }
 
-func (w *World) pollEbitenInput() {
-	for code, k := range ebiKeys {
-		if (code == KeyEscape || code == KeySpace) && !w.presented {
-			w.keys[code] = false
-			w.hits[code] = false
-			continue
+// render2D draws one 2D frame into the screen image and scales it into the
+// window. The caller swaps buffers.
+func (w *World) render2D() {
+	w.tickSpriteAnims()
+	w.tickCameras2D()
+	w.tileClock += w.delta
+	p := &w.prof
+	p.frameStart()
+	p.renderStart = time.Now()
+	p.sampleMemory(w.loopFrames)
+	sw, sh := w.screenSize2D()
+	if s := w.screen2D; s == nil || s.Bounds().Dx() != sw || s.Bounds().Dy() != sh {
+		if s != nil {
+			s.Deallocate()
 		}
-		down := ebiten.IsKeyPressed(k)
-		if w.applyHeldLatch(code, down) {
-			continue
-		}
-		if down && !w.keys[code] {
-			w.hits[code] = true
-		}
-		w.keys[code] = down
+		w.screen2D = gfx2d.NewImage(sw, sh)
 	}
-	if !w.presented {
-		w.keys[KeyEscape] = false
-		w.hits[KeyEscape] = false
-		w.keys[KeySpace] = false
-		w.hits[KeySpace] = false
-	} else if ebiten.IsKeyPressed(ebiten.KeyEscape) && !w.heldAtFlip[KeyEscape] && !w.escapeLatch {
-		w.keys[KeyEscape] = true
-	}
-	cx, cy := ebiten.CursorPosition()
-	w.mx, w.my = float32(cx), float32(cy)
-	for i, btn := range []ebiten.MouseButton{ebiten.MouseButtonLeft, ebiten.MouseButtonRight, ebiten.MouseButtonMiddle} {
-		down := ebiten.IsMouseButtonPressed(btn)
-		if down && !w.mouse[i+1] {
-			w.mouseHits[i+1] = true
-		}
-		w.mouse[i+1] = down
-	}
-	_, wy := ebiten.Wheel()
-	w.mz += float32(wy)
-	_ = inpututil.IsKeyJustPressed
+	scr := w.screen2D
+	scr.Fill(color.RGBA{w.clsRGB[0], w.clsRGB[1], w.clsRGB[2], 255})
+	w.draw2D(scr)
+	p.rend = smooth(p.rend, ms(time.Since(p.renderStart)))
+	w.profilerOverlay2D(scr)
+	w.captureShot2D(scr)
+	fbw, fbh := w.drawableSize(sw, sh)
+	gfx2d.Present(scr, fbw, fbh)
+	drainGL("render2D")
 }
 
 // draw2D draws the frame. With only camera 0 it keeps the old order: the
 // queued draws, HudPrint, particles, fog, then sprites. With more cameras,
 // each viewport gets the world (tiles, particles, sprites) and the
 // screen-space draws go on top once.
-func (w *World) draw2D(screen *ebiten.Image) {
+func (w *World) draw2D(screen *gfx2d.Image) {
 	views := w.views2D()
 	lit := w.lighting2DOn()
 	if !lit && len(views) == 1 && views[0].id == 0 && views[0].vw == 0 {
@@ -252,7 +168,7 @@ func (w *World) draw2D(screen *ebiten.Image) {
 	}
 	for _, c := range views {
 		x, y, vw, vh := c.viewport(w)
-		dst := screen.SubImage(rectXYWH(x, y, vw, vh)).(*ebiten.Image)
+		dst := screen.SubImage(rectXYWH(x, y, vw, vh))
 		w.drawOps2D(dst, c, true, false)
 		w.drawParticles2D(dst, c)
 		if lit {
@@ -270,8 +186,8 @@ func (w *World) draw2D(screen *ebiten.Image) {
 
 // drawOps2D draws the queued draws in order: world ones through camera c,
 // screen ones as given.
-func (w *World) drawOps2D(dst *ebiten.Image, c *camera2D, world, scr bool) {
-	var cm ebiten.GeoM
+func (w *World) drawOps2D(dst *gfx2d.Image, c *camera2D, world, scr bool) {
+	var cm gfx2d.GeoM
 	var x0, y0, x1, y1 float64
 	if c != nil {
 		cm = c.geoM(w)
@@ -291,9 +207,9 @@ func (w *World) drawOps2D(dst *ebiten.Image, c *camera2D, world, scr bool) {
 			}
 			src := op.img
 			if op.sw > 0 && op.sh > 0 {
-				src = op.img.SubImage(rectXYWH(op.sx, op.sy, op.sw, op.sh)).(*ebiten.Image)
+				src = op.img.SubImage(rectXYWH(op.sx, op.sy, op.sw, op.sh))
 			}
-			opt := &ebiten.DrawImageOptions{}
+			opt := &gfx2d.DrawImageOptions{}
 			b := src.Bounds()
 			if op.w > 0 && op.h > 0 && (int(op.w) != b.Dx() || int(op.h) != b.Dy()) {
 				opt.GeoM.Scale(float64(op.w)/float64(b.Dx()), float64(op.h)/float64(b.Dy()))
@@ -307,7 +223,7 @@ func (w *World) drawOps2D(dst *ebiten.Image, c *camera2D, world, scr bool) {
 			if op.world {
 				// A world rect turns and zooms with the camera: a scaled white pixel.
 				if op.filled {
-					opt := &ebiten.DrawImageOptions{}
+					opt := &gfx2d.DrawImageOptions{}
 					opt.GeoM.Scale(float64(op.w), float64(op.h))
 					opt.GeoM.Translate(float64(op.x), float64(op.y))
 					opt.GeoM.Concat(cm)
@@ -318,23 +234,23 @@ func (w *World) drawOps2D(dst *ebiten.Image, c *camera2D, world, scr bool) {
 			}
 			c := color.RGBA{op.r, op.g, op.b, 255}
 			if op.filled {
-				vector.FillRect(dst, op.x, op.y, op.w, op.h, c, true)
+				gfx2d.FillRect(dst, op.x, op.y, op.w, op.h, c, true)
 			} else {
-				vector.StrokeRect(dst, op.x, op.y, op.w, op.h, 1, c, true)
+				gfx2d.StrokeRect(dst, op.x, op.y, op.w, op.h, 1, c, true)
 			}
 		case 2:
 			c := color.RGBA{op.r, op.g, op.b, 255}
-			vector.FillCircle(dst, op.x+op.w/2, op.y+op.h/2, op.w/2, c, true)
+			gfx2d.FillCircle(dst, op.x+op.w/2, op.y+op.h/2, op.w/2, c, true)
 		case 3:
 			c := color.RGBA{op.r, op.g, op.b, 255}
-			vector.StrokeLine(dst, op.x, op.y, op.x2, op.y2, 1, c, true)
+			gfx2d.StrokeLine(dst, op.x, op.y, op.x2, op.y2, 1, c, true)
 		case 5:
 			if c != nil {
 				w.drawTileLayer(dst, c, op.tm, op.tm.layer(op.layer), float64(op.x), float64(op.y))
 			}
 		case 4:
 			if !w.drawFont(dst, op) {
-				ebitenutil.DebugPrintAt(dst, op.text, int(op.x), int(op.y))
+				gfx2d.DebugPrintAt(dst, op.text, int(op.x), int(op.y))
 			}
 		}
 	}
@@ -346,7 +262,7 @@ const (
 	spritesUnlit
 )
 
-func (w *World) drawSprites2D(dst *ebiten.Image, c *camera2D, which int) {
+func (w *World) drawSprites2D(dst *gfx2d.Image, c *camera2D, which int) {
 	list := make([]*ebiSprite, 0, len(w.sprites))
 	for _, s := range w.sprites {
 		if s == nil || !s.visible || s.img == nil {
@@ -374,7 +290,7 @@ func (w *World) drawSprites2D(dst *ebiten.Image, c *camera2D, which int) {
 		if r := float64(bw)*math.Abs(sx) + float64(bh)*math.Abs(sy); x+r < x0 || x-r > x1 || y+r < y0 || y-r > y1 {
 			continue
 		}
-		opt := &ebiten.DrawImageOptions{}
+		opt := &gfx2d.DrawImageOptions{}
 		opt.GeoM.Translate(-float64(bw)*(0.5+s.pvx), -float64(bh)*(0.5+s.pvy))
 		if s.flipX {
 			sx = -sx
@@ -432,7 +348,7 @@ func rectXYWH(x, y, w, h int) image.Rectangle {
 	return image.Rect(x, y, x+w, y+h)
 }
 
-func (w *World) drawHudPrint2D(screen *ebiten.Image) {
+func (w *World) drawHudPrint2D(screen *gfx2d.Image) {
 	if len(w.hudLines) == 0 {
 		return
 	}
@@ -443,26 +359,28 @@ func (w *World) drawHudPrint2D(screen *ebiten.Image) {
 	for i := 0; i < len(w.hudLines); i++ {
 		op := drawOp{kind: 4, x: 0, y: float32(i) * lineH, text: w.hudLines[i]}
 		if !w.drawFont(screen, op) {
-			ebitenutil.DebugPrintAt(screen, w.hudLines[i], 0, int(op.y))
+			gfx2d.DebugPrintAt(screen, w.hudLines[i], 0, int(op.y))
 		}
 	}
 }
 
-func (w *World) drawFont(screen *ebiten.Image, op drawOp) bool {
+func (w *World) drawFont(screen *gfx2d.Image, op drawOp) bool {
 	f := w.fonts[w.curFont]
 	if f == nil || f.src == nil {
 		return false
 	}
-	face := &text.GoTextFace{Source: f.src, Size: f.size}
-	opt := &text.DrawOptions{}
-	opt.GeoM.Translate(float64(op.x), float64(op.y))
-	opt.ColorScale.ScaleWithColor(color.RGBA{w.drawRGB[0], w.drawRGB[1], w.drawRGB[2], 255})
-	text.Draw(screen, op.text, face, opt)
+	face, err := f.src.Face(f.size)
+	if err != nil {
+		return false
+	}
+	var cs gfx2d.ColorScale
+	cs.ScaleWithColor(color.RGBA{w.drawRGB[0], w.drawRGB[1], w.drawRGB[2], 255})
+	gfx2d.DrawText(screen, op.text, face, float64(op.x), float64(op.y), cs)
 	return true
 }
 
-func (w *World) solidImage(ww, hh int, r, g, b uint8) *ebiten.Image {
-	img := ebiten.NewImage(ww, hh)
+func (w *World) solidImage(ww, hh int, r, g, b uint8) *gfx2d.Image {
+	img := gfx2d.NewImage(ww, hh)
 	img.Fill(color.RGBA{r, g, b, 255})
 	return img
 }

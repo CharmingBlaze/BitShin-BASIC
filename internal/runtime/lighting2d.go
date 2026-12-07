@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"math"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"moonbasic/internal/gfx2d"
 
 	"moonbasic/internal/value"
 )
@@ -43,10 +43,10 @@ type lighting2D struct {
 	occ       map[int]*occluder2D
 	nextOcc   int
 	tileOcc   map[*tileMap]int // tilemap -> layer whose cells block light
-	lightMap  *ebiten.Image
-	scratch   *ebiten.Image
-	falloff   *ebiten.Image
-	tris      []ebiten.Vertex
+	lightMap  *gfx2d.Image
+	scratch   *gfx2d.Image
+	falloff   *gfx2d.Image
+	tris      []gfx2d.Vertex
 	idx       []uint16
 }
 
@@ -61,7 +61,7 @@ func (w *World) light2D() *lighting2D {
 func (w *World) lighting2DOn() bool { return w.lit2 != nil && w.lit2.on }
 
 // falloffImage is a white disc that fades out smoothly: (1 - d^2)^2.
-func (lg *lighting2D) falloffImage() *ebiten.Image {
+func (lg *lighting2D) falloffImage() *gfx2d.Image {
 	if lg.falloff != nil {
 		return lg.falloff
 	}
@@ -80,12 +80,12 @@ func (lg *lighting2D) falloffImage() *ebiten.Image {
 			pix[i], pix[i+1], pix[i+2], pix[i+3] = b, b, b, b
 		}
 	}
-	lg.falloff = ebiten.NewImage(n, n)
+	lg.falloff = gfx2d.NewImage(n, n)
 	lg.falloff.WritePixels(pix)
 	return lg.falloff
 }
 
-func ensureImage(img **ebiten.Image, w, h int) *ebiten.Image {
+func ensureImage(img **gfx2d.Image, w, h int) *gfx2d.Image {
 	if *img != nil {
 		b := (*img).Bounds()
 		if b.Dx() >= w && b.Dy() >= h {
@@ -93,7 +93,7 @@ func ensureImage(img **ebiten.Image, w, h int) *ebiten.Image {
 		}
 		(*img).Deallocate()
 	}
-	*img = ebiten.NewImage(w, h)
+	*img = gfx2d.NewImage(w, h)
 	return *img
 }
 
@@ -197,18 +197,18 @@ func (w *World) occluderEdges(cx, cy, reach float64, out []edge2D) []edge2D {
 // from a point light at (lx, ly), or along direction (dx, dy) for the sun.
 // Only edges facing away from the light throw shadow, so the lit faces of
 // walls and crates stay lit. Points are world space; cm takes them to img.
-func (w *World) cutShadows(img *ebiten.Image, cm ebiten.GeoM, edges []edge2D, lx, ly, dx, dy, far float64, point bool) {
+func (w *World) cutShadows(img *gfx2d.Image, cm gfx2d.GeoM, edges []edge2D, lx, ly, dx, dy, far float64, point bool) {
 	lg := w.lit2
 	lg.tris, lg.idx = lg.tris[:0], lg.idx[:0]
 	vert := func(x, y float64) {
 		sx, sy := cm.Apply(x, y)
-		lg.tris = append(lg.tris, ebiten.Vertex{DstX: float32(sx), DstY: float32(sy), ColorR: 1, ColorG: 1, ColorB: 1, ColorA: 1})
+		lg.tris = append(lg.tris, gfx2d.Vertex{DstX: float32(sx), DstY: float32(sy), ColorR: 1, ColorG: 1, ColorB: 1, ColorA: 1})
 	}
 	flush := func() {
 		if len(lg.idx) == 0 {
 			return
 		}
-		img.DrawTriangles(lg.tris, lg.idx, w.whitePixel(), &ebiten.DrawTrianglesOptions{Blend: ebiten.BlendDestinationOut})
+		img.DrawTriangles(lg.tris, lg.idx, w.whitePixel(), &gfx2d.DrawTrianglesOptions{Blend: gfx2d.BlendDestinationOut})
 		lg.tris, lg.idx = lg.tris[:0], lg.idx[:0]
 	}
 	for _, e := range edges {
@@ -246,12 +246,12 @@ func (w *World) cutShadows(img *ebiten.Image, cm ebiten.GeoM, edges []edge2D, lx
 
 // renderLight2D builds the light map for one camera and multiplies it over
 // the viewport.
-func (w *World) renderLight2D(dst *ebiten.Image, c *camera2D) {
+func (w *World) renderLight2D(dst *gfx2d.Image, c *camera2D) {
 	lg := w.lit2
 	vx, vy, vw, vh := c.viewport(w)
 	sw, sh := w.screenSize2D()
-	lm := ensureImage(&lg.lightMap, sw, sh).SubImage(rectXYWH(vx, vy, vw, vh)).(*ebiten.Image)
-	sc := ensureImage(&lg.scratch, sw, sh).SubImage(rectXYWH(vx, vy, vw, vh)).(*ebiten.Image)
+	lm := ensureImage(&lg.lightMap, sw, sh).SubImage(rectXYWH(vx, vy, vw, vh))
+	sc := ensureImage(&lg.scratch, sw, sh).SubImage(rectXYWH(vx, vy, vw, vh))
 	lm.Fill(color.RGBA{u8f(lg.ambient[0]), u8f(lg.ambient[1]), u8f(lg.ambient[2]), 255})
 	cm := c.geoM(w)
 	zoom := c.zoom
@@ -261,8 +261,8 @@ func (w *World) renderLight2D(dst *ebiten.Image, c *camera2D) {
 	wx0, wy0, wx1, wy1 := c.worldRect(w)
 	// A sub-image used as a source draws from (0, 0), so put each one back
 	// at its own corner.
-	addAt := func(src *ebiten.Image) {
-		op := &ebiten.DrawImageOptions{Blend: ebiten.BlendLighter}
+	addAt := func(src *gfx2d.Image) {
+		op := &gfx2d.DrawImageOptions{Blend: gfx2d.BlendLighter}
 		op.GeoM.Translate(float64(src.Bounds().Min.X), float64(src.Bounds().Min.Y))
 		lm.DrawImage(src, op)
 	}
@@ -292,10 +292,10 @@ func (w *World) renderLight2D(dst *ebiten.Image, c *camera2D) {
 		if box.Empty() {
 			continue
 		}
-		tmp := sc.SubImage(box).(*ebiten.Image)
+		tmp := sc.SubImage(box)
 		tmp.Clear()
 		fo := lg.falloffImage()
-		opt := &ebiten.DrawImageOptions{}
+		opt := &gfx2d.DrawImageOptions{}
 		n := float64(fo.Bounds().Dx())
 		opt.GeoM.Translate(-n/2, -n/2)
 		opt.GeoM.Scale(2*l.radius/n, 2*l.radius/n)
@@ -313,13 +313,13 @@ func (w *World) renderLight2D(dst *ebiten.Image, c *camera2D) {
 		addAt(tmp)
 	}
 
-	mul := &ebiten.DrawImageOptions{Blend: blendMul}
+	mul := &gfx2d.DrawImageOptions{Blend: blendMul}
 	mul.GeoM.Translate(float64(vx), float64(vy))
 	dst.DrawImage(lm, mul)
 }
 
 // cutCone erases the part of a light outside its cone.
-func (w *World) cutCone(img *ebiten.Image, cm ebiten.GeoM, x, y, dir, cone, radius float64) {
+func (w *World) cutCone(img *gfx2d.Image, cm gfx2d.GeoM, x, y, dir, cone, radius float64) {
 	lg := w.lit2
 	lg.tris, lg.idx = lg.tris[:0], lg.idx[:0]
 	half := cone / 2 * math.Pi / 180
@@ -328,17 +328,17 @@ func (w *World) cutCone(img *ebiten.Image, cm ebiten.GeoM, x, y, dir, cone, radi
 	steps := 24
 	r := radius * 1.5
 	sx, sy := cm.Apply(x, y)
-	lg.tris = append(lg.tris, ebiten.Vertex{DstX: float32(sx), DstY: float32(sy), ColorR: 1, ColorG: 1, ColorB: 1, ColorA: 1})
+	lg.tris = append(lg.tris, gfx2d.Vertex{DstX: float32(sx), DstY: float32(sy), ColorR: 1, ColorG: 1, ColorB: 1, ColorA: 1})
 	span := 2*math.Pi - 2*half
 	for i := 0; i <= steps; i++ {
 		a := d + half + span*float64(i)/float64(steps)
 		px, py := cm.Apply(x+math.Cos(a)*r, y+math.Sin(a)*r)
-		lg.tris = append(lg.tris, ebiten.Vertex{DstX: float32(px), DstY: float32(py), ColorR: 1, ColorG: 1, ColorB: 1, ColorA: 1})
+		lg.tris = append(lg.tris, gfx2d.Vertex{DstX: float32(px), DstY: float32(py), ColorR: 1, ColorG: 1, ColorB: 1, ColorA: 1})
 		if i > 0 {
 			lg.idx = append(lg.idx, 0, uint16(i), uint16(i+1))
 		}
 	}
-	img.DrawTriangles(lg.tris, lg.idx, w.whitePixel(), &ebiten.DrawTrianglesOptions{Blend: ebiten.BlendDestinationOut})
+	img.DrawTriangles(lg.tris, lg.idx, w.whitePixel(), &gfx2d.DrawTrianglesOptions{Blend: gfx2d.BlendDestinationOut})
 }
 
 func (w *World) lighting2DCommands(n func(func([]value.Value) (value.Value, error)) cmd, z func() (value.Value, error)) map[string]cmd {
