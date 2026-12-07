@@ -89,7 +89,7 @@ done
 if [ "$1" != "-notar" ]; then
   echo "4. Archives..."
   for o in $outputs; do
-    tar -C "$(dirname "$o")" -czf "$o.tar.gz" "$(basename "$o")"
+    COPYFILE_DISABLE=1 tar -C "$(dirname "$o")" -czf "$o.tar.gz" "$(basename "$o")"
   done
 fi
 echo "Done:"
