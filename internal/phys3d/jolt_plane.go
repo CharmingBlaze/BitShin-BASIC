@@ -1,4 +1,4 @@
-//go:build !nojolt
+//go:build !nojolt && (windows || (linux && (amd64 || arm64)) || (darwin && arm64))
 
 package phys3d
 
