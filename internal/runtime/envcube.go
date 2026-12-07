@@ -161,6 +161,7 @@ func (w *World) bindEnvCubeAt(gs *gls.GLS, unit int) {
 	if pr := w.nearestReadyProbe(); pr != nil {
 		cube, kind = pr.cube, 2
 	}
+	setUni1i(gs, "uEnvCube", unit) // even with no cube: a samplerCube left on unit 0 is a GL error
 	if cube == 0 {
 		setUni1i(gs, "HasEnvCube", 0)
 		return

@@ -371,6 +371,9 @@ func bilinearGrid(g []float32, nx, nz int, u, v float32) float32 {
 // bindSkyVolume tells a lit or PBR program about the volume.
 func (w *World) bindSkyVolume(gs *gls.GLS) {
 	sv := &w.skyVol
+	// Set even when off: left on unit 0 this sampler3D shares it with a sampler2D,
+	// and Mesa and macOS then refuse every draw with GL_INVALID_OPERATION.
+	setUni1i(gs, "uSkyVol", unitSkyVolume)
 	if sv.tex == 0 || !w.linearActive() {
 		setUni1i(gs, "SkyVolOn", 0)
 		return
@@ -378,7 +381,6 @@ func (w *World) bindSkyVolume(gs *gls.GLS) {
 	gl.ActiveTexture(gl.TEXTURE0 + unitSkyVolume)
 	gl.BindTexture(gl.TEXTURE_3D, sv.tex)
 	gl.ActiveTexture(gl.TEXTURE0)
-	setUni1i(gs, "uSkyVol", unitSkyVolume)
 	setUni1i(gs, "SkyVolOn", 1)
 	setUni3f(gs, "SkyVolMin", sv.min.X, sv.min.Y, sv.min.Z)
 	setUni3f(gs, "SkyVolSize", sv.size.X, sv.size.Y, sv.size.Z)
