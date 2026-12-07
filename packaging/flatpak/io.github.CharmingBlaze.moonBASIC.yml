@@ -5,10 +5,10 @@
 #   flatpak-builder --user --install-deps-from=flathub --repo=repo --force-clean build io.github.CharmingBlaze.moonBASIC.yml
 #   flatpak build-bundle repo moonBASIC.flatpak io.github.CharmingBlaze.moonBASIC
 #
-# GNOME runtime: Neutralino's window is WebKitGTK, which the freedesktop runtime lacks.
+# GNOME 51 runtime: Neutralino's window is WebKitGTK, which the freedesktop runtime lacks.
 app-id: io.github.CharmingBlaze.moonBASIC
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: moonbasic
 finish-args:

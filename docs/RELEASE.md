@@ -42,7 +42,7 @@ Builds are signed ad hoc, not notarized: on another Mac, the first launch needs 
 
 ### Flatpak
 
-`packaging/flatpak/io.github.CharmingBlaze.moonBASIC.yml` wraps the Linux SDK (GNOME 47 runtime, for the IDE's WebKitGTK window). The release workflow builds `moonBASIC.flatpak`; to build it yourself, follow the comment at the top of the manifest. Install with `flatpak install moonBASIC.flatpak`, run with `flatpak run io.github.CharmingBlaze.moonBASIC`. The app can read and write your home folder, open X11 windows for games, play sound, and use the network.
+`packaging/flatpak/io.github.CharmingBlaze.moonBASIC.yml` wraps the Linux SDK (GNOME 51 runtime, for the IDE's WebKitGTK window). The release workflow builds `moonBASIC.flatpak`; to build it yourself, follow the comment at the top of the manifest. Install with `flatpak install moonBASIC.flatpak`, run with `flatpak run io.github.CharmingBlaze.moonBASIC`. The app can read and write your home folder, open X11 windows for games, play sound, and use the network.
 
 ### AppImage
 
@@ -172,4 +172,4 @@ IDE: `scripts/build_ide.ps1` (Windows). That script builds the frontend and `moo
 
 ## Version
 
-`moon version` is **2.0.0**. See [STATUS.md](STATUS.md) for Real vs Partial vs not-in-product.
+`moon version` is **2.1.0**. See [STATUS.md](STATUS.md) for Real vs Partial vs not-in-product.

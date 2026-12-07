@@ -6,7 +6,7 @@ This page takes you from the download to a game you can share. It covers the SDK
 
 ## 1. Install
 
-1. Unzip `moonBASIC-2.0.0-windows-amd64.zip` somewhere you keep programs, such as `Documents\moonBASIC` or `C:\moonBASIC`.
+1. Unzip `moonBASIC-2.1.0-windows-amd64.zip` somewhere you keep programs, such as `Documents\moonBASIC` or `C:\moonBASIC`.
 2. Open the folder and double-click **moonBASIC.exe**.
 
 There is no installer, and nothing is added to the system. To uninstall, delete the folder (and, if you like, the two folders under [Where moonBASIC keeps things](#where-moonbasic-keeps-things)).
@@ -19,7 +19,7 @@ The first time you run it, Windows may say *"Windows protected your PC"*. That's
 
 Pick one:
 
-- **Tarball:** `tar -xzf moonBASIC-2.0.0-linux-amd64.tar.gz`, then run `./moonbasic` in that folder.
+- **Tarball:** `tar -xzf moonBASIC-2.1.0-linux-amd64.tar.gz`, then run `./moonbasic` in that folder.
 - **AppImage:** `chmod +x moonBASIC-x86_64.AppImage`, then run it. `./moonBASIC-x86_64.AppImage moon run game.mb` is the command line.
 - **Flatpak:** `flatpak install moonBASIC.flatpak`, then `flatpak run io.github.CharmingBlaze.moonBASIC`.
 
@@ -27,7 +27,7 @@ Pick one:
 
 ### macOS
 
-Unpack `moonBASIC-2.0.0-darwin-arm64.tar.gz` (Apple silicon) or `-darwin-amd64` (Intel) and open **moonBASIC.app**. It isn't notarized yet, so the first time, right-click it and choose **Open**, then **Open** again. If macOS says it is damaged, run `xattr -dr com.apple.quarantine moonBASIC.app` in Terminal.
+Unpack `moonBASIC-2.1.0-darwin-arm64.tar.gz` (Apple silicon) or `-darwin-amd64` (Intel) and open **moonBASIC.app**. It isn't notarized yet, so the first time, right-click it and choose **Open**, then **Open** again. If macOS says it is damaged, run `xattr -dr com.apple.quarantine moonBASIC.app` in Terminal.
 
 **You need:** macOS 12 or later. On Intel Macs 3D physics uses moonBASIC's built-in engine instead of Jolt: everything runs, but vehicles, cloth, and joints are simpler.
 

@@ -14,7 +14,7 @@ import (
 	"moonbasic/internal/runtime"
 )
 
-const version = "2.0.0"
+const version = "2.1.0"
 
 // moon build sets these with -ldflags -X so a packaged binary runs its game
 // when started with no arguments (a double-click).
