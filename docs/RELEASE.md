@@ -20,7 +20,29 @@ With Go and the moonBASIC source (run from anywhere inside the source tree) it r
 - Windows: `libc++.dll`, `libunwind.dll`
 - Linux/macOS: optional `.so` / `.dylib` from `third_party/linux` or `third_party/darwin`
 
-Cross-compiling CGO usually **fails** without a target toolchain; `moon build` no longer copies the host binary as a fake. Build on Windows for Windows, on Linux for Linux, on a Mac for macOS.
+Cross-compiling CGO usually **fails** without a target toolchain; `moon build` no longer copies the host binary as a fake. Build on Windows for Windows, on Linux for Linux, on a Mac for macOS, or let GitHub do it: see [Other operating systems](#other-operating-systems).
+
+## Other operating systems
+
+moonBASIC runs on Windows (amd64), Linux (amd64, arm64), and macOS (Apple silicon). On Intel Macs, Jolt has no library, so 3D physics uses the built-in fallback engine automatically (the same one `-tags nojolt` picks).
+
+Every target compiles on its own OS, because the runtime is CGO (GLFW, ImGui, Jolt). Three ways to get a build for an OS you are not on:
+
+- **The release workflow.** `.github/workflows/release.yml` builds the SDK and the sample games on Windows, Linux amd64 and arm64, and macOS runners, and the Linux Flatpak. Open the repository on GitHub, **Actions → release → Run workflow**. To build your own game for every OS, put its script in the **game** box (`games/hunter/main.mb`). A pushed `v*` tag runs it too. The builds are the run's artifacts.
+- **A machine or VM** with that OS, Go, and a C compiler, then `moon build game.mb` there.
+- **Linux from source**: `sudo apt install libgl1-mesa-dev xorg-dev libasound2-dev` (Debian/Ubuntu), then `sh scripts/build.sh` for `moon` and `moonsls`, `sh scripts/build_ide.sh` for the IDE, `sh scripts/package_sdk.sh` for the SDK folder and `.tar.gz`. macOS needs only the Xcode command line tools.
+
+On Linux and macOS the IDE window has the system frame, and the open/save dialogs are the system ones.
+
+### macOS apps
+
+On macOS `moon build` writes `<name>.app`: the binary, scripts, assets, and pak go in `Contents/MacOS`, with an `Info.plist` (name, version, bundle id `com.moonbasic.<name>`) and the `-icon` in `Contents/Resources`. A prebuilt build keeps its boot settings in a `<name>.boot` file beside the binary instead of a trailer, because bytes added to a Mac binary break its code signature. The macOS SDK has `moonBASIC.app` with `bin/` inside it.
+
+Builds are signed ad hoc, not notarized: on another Mac, the first launch needs right-click → **Open**, or `xattr -dr com.apple.quarantine Game.app`. Notarizing needs an Apple Developer account.
+
+### Flatpak
+
+`packaging/flatpak/io.github.CharmingBlaze.moonBASIC.yml` wraps the Linux SDK (GNOME 47 runtime, for the IDE's WebKitGTK window). The release workflow builds `moonBASIC.flatpak`; to build it yourself, follow the comment at the top of the manifest. Install with `flatpak install moonBASIC.flatpak`, run with `flatpak run io.github.CharmingBlaze.moonBASIC`. The app can read and write your home folder, open X11 windows for games, play sound, and use the network.
 
 ### Prebuilt packaging
 
@@ -60,7 +82,7 @@ The script also builds each game in `games\` as a standalone release build with 
 | `-name Game` | Binary name and the product name in the Windows file properties |
 | `-version 1.2.3` | File and product version (Windows) |
 | `-company Co` | Company name (Windows) |
-| `-icon icon.png` | Application icon (Windows). `.ico` is used as is; `.png`, `.jpg`, or `.gif` is resized to 256, 64, 48, 32, and 16 pixels |
+| `-icon icon.png` | Application icon (Windows and macOS). On Windows `.ico` is used as is; `.png`, `.jpg`, or `.gif` is resized to 256, 64, 48, 32, and 16 pixels. On macOS it becomes `icon.icns` in the `.app` (an `.icns` is used as is) |
 
 On Windows the icon and version info go into a resource object (`cmd/moon/zz_moonbuild_windows_<arch>.syso`) that exists only during the build. Explorer shows them under **Properties → Details**. Other targets ignore `-icon`.
 

@@ -1,0 +1,102 @@
+# Builds moonBASIC on each OS it ships for (CGO: every target compiles on its
+# own runner), the Linux Flatpak, and optionally one game for every OS.
+#
+# Runs on pull requests, on a pushed tag like v2.0.1, and from the Actions tab
+# (Run workflow; that button appears once this file is on the default branch).
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "Optional: a game script to build for every OS, e.g. games/hunter/main.mb"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+  pull_request: # a PR checks every OS before it merges
+
+jobs:
+  sdk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: windows-amd64 }
+          - { os: ubuntu-24.04, target: linux-amd64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: macos-14, target: darwin-arm64 }
+          - { os: macos-15-intel, target: darwin-amd64 } # no Jolt: built-in physics
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+
+      # Same toolchain as local Windows builds: libc++.dll and libunwind.dll come from it
+      - name: llvm-mingw (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $v = "20260602"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-x86_64.zip" -OutFile "$env:RUNNER_TEMP/llvm.zip"
+          Expand-Archive "$env:RUNNER_TEMP/llvm.zip" -DestinationPath $env:RUNNER_TEMP
+          "$env:RUNNER_TEMP/llvm-mingw-$v-ucrt-x86_64/bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Linux build packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev
+
+      - name: SDK (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/build_ide.ps1
+          ./scripts/package_sdk.ps1
+      - name: SDK (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: sh scripts/package_sdk.sh
+
+      - name: Game for this OS
+        if: inputs.game != ''
+        shell: bash
+        run: go run ./cmd/moon build "${{ inputs.game }}" -o "dist/game-${{ matrix.target }}" -profile release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moonBASIC-${{ matrix.target }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/game-*/
+          if-no-files-found: error
+
+  flatpak:
+    needs: sdk
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-47
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: moonBASIC-linux-amd64
+          path: dl
+      - name: Unpack the Linux SDK
+        run: |
+          mkdir -p packaging/flatpak/sdk
+          tar -xzf dl/moonBASIC-*-linux-amd64.tar.gz -C packaging/flatpak/sdk --strip-components=1
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: moonBASIC.flatpak
+          manifest-path: packaging/flatpak/io.github.CharmingBlaze.moonBASIC.yml
+          cache-key: flatpak-${{ github.sha }}

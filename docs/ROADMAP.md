@@ -604,7 +604,7 @@ Plugins, visual shader editor, visual scripting, networking beyond hosted rooms 
 - [ ] Air control — **Partial:** `MoveCharacter` works airborne / no air-control tuning
 - [x] Jumping — `UpdateFPS`/`UpdatePlatformer` jump args
 - [x] Crouching — `UpdateFPS` isCrouch, `SetCharacterShape`
-- [x] Moving platforms — CharacterVirtual `GetGroundVelocity` applied (phys3d/jolt_windows.go)
+- [x] Moving platforms — CharacterVirtual `GetGroundVelocity` applied (phys3d/jolt_native.go)
 - [x] Character collision events — `GetCharacterContact`
 - Also: top-down controller (`CreateTopDownController`).
 

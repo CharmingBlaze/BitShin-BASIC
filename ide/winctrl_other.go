@@ -15,3 +15,8 @@ func raiseProcessWindows(int) {}
 func killProcessTree(pid int) {}
 
 func noConsole(*exec.Cmd) {}
+
+// winRect matches the Windows one so App can hold a saved window rectangle.
+type winRect struct {
+	Left, Top, Right, Bottom int32
+}

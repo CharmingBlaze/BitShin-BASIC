@@ -53,3 +53,10 @@ cmd/moon/zz_moonbuild_*.syso
 games/*/shots/
 games/*/*.flag
 games/*/run.*.txt
+
+# Flatpak build input and output (packaging/flatpak)
+packaging/flatpak/sdk/
+packaging/flatpak/build/
+packaging/flatpak/repo/
+packaging/flatpak/.flatpak-builder/
+*.flatpak

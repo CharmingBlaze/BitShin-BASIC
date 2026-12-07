@@ -7,7 +7,7 @@
   "enableNativeAPI": true,
   "url": "/",
   "documentRoot": "/resources/",
-  "nativeAllowList": ["window.*", "app.*"],
+  "nativeAllowList": ["window.*", "app.*", "os.showOpenDialog", "os.showSaveDialog", "os.showFolderDialog"],
   "logging": {
     "enabled": false,
     "writeToLogFile": false

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strings"
 
 	"moonbasic/internal/glslang"
@@ -22,6 +23,10 @@ var (
 	bootHeadless string // "1": no window (moon build -headless)
 	bootProfile  string // dev, debug, release, or a moon.json profile
 )
+
+// macOS opens windows only on the process's first thread; World.serve runs
+// the window loop on main's goroutine, so keep that goroutine there.
+func init() { goruntime.LockOSThread() }
 
 func main() {
 	args := os.Args[1:]

@@ -128,15 +128,19 @@ func (a *App) SelectOpenFile() (FileResult, error) {
 }
 
 // SelectSaveFile opens a save file dialog
-func (a *App) SelectSaveFile(defaultName string, content string) (string, error) {
-	chosen, err := browseSaveFile(defaultName)
-	if err != nil || chosen == "" {
-		return "", err
+// picked is a path the frontend already chose with Neutralino's dialog (not Windows).
+func (a *App) SelectSaveFile(defaultName, content, picked string) (string, error) {
+	chosen := picked
+	if chosen == "" {
+		var err error
+		if chosen, err = browseSaveFile(defaultName); err != nil || chosen == "" {
+			return "", err
+		}
 	}
 	if !strings.HasSuffix(strings.ToLower(chosen), ".mb") && !strings.Contains(filepath.Base(chosen), ".") {
 		chosen += ".mb"
 	}
-	err = a.SaveFile(chosen, content)
+	err := a.SaveFile(chosen, content)
 	return chosen, err
 }
 
@@ -230,7 +234,7 @@ func (a *App) RunProgram(code string, filePath string, debug bool) error {
 
 	moonExe := a.findMoonExecutable()
 	if moonExe == "" {
-		return fmt.Errorf("moon.exe not found: it belongs in the bin folder beside moonBASIC.exe")
+		return fmt.Errorf("moon not found: it belongs in the bin folder beside the moonBASIC IDE")
 	}
 
 	var runPath string
@@ -469,6 +473,8 @@ func (a *App) findMoonExecutable() string {
 	candidates := []string{
 		filepath.Join(a.repoRoot, "bin", "moon.exe"),
 		filepath.Join(exeDir(), "bin", "moon.exe"),
+		filepath.Join(a.repoRoot, "bin", "moon"),
+		filepath.Join(exeDir(), "bin", "moon"),
 		filepath.Join(a.repoRoot, "moon.exe"),
 		filepath.Join(a.repoRoot, "moon"),
 		filepath.Join(a.repoRoot, "cmd", "moon", "moon.exe"),
