@@ -71,6 +71,7 @@ python3 scripts/docs_to_html.py docs "$sdk"
 skip="--exclude=shots/ --exclude=node_modules/ --exclude=dist/ --exclude=*.flag --exclude=run.out.txt --exclude=run.err.txt --exclude=*.log --exclude=imgui.ini --exclude=.moonbasic_run.mb"
 rsync -a $skip examples/ "$sdk/examples/"
 rsync -a $skip games/ "$sdk/games/"
+mkdir -p "$sdk/extras"
 rsync -a $skip editors/vscode/ "$sdk/extras/vscode/"
 cp LICENSE "$sdk/LICENSE.txt"
 
