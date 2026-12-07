@@ -1,6 +1,6 @@
 # moonBASIC
 
-BASIC for small 3D and 2D games. The window, meshes, and physics are this runtime (G3N, Ebiten, Jolt). `moon version` is **2.0.0**. Raylib command names are not part of this language.
+BASIC for small 3D and 2D games. The window, meshes, and physics are this runtime (G3N, Ebiten, Jolt). `moon version` is **2.1.0**. Raylib command names are not part of this language.
 
 - **3D graphics:** [G3N](https://github.com/g3n/engine) + go-gl. **Runs on OpenGL 3.3.** GL 4.x (compute, SSBO, tessellation) is optional and feature-detected — old GPUs skip those commands instead of refusing to start. See [docs/GRAPHICS.md](docs/GRAPHICS.md).
 - **Numerics:** [Gonum](https://www.gonum.org/) for FBM / SH / batch transforms. G3N scene types stay `math32`.
@@ -32,7 +32,7 @@ Wend
 
 ## Install
 
-**Just want to make games?** Download the SDK zip from the releases, unzip it, and open `moonBASIC.exe`. [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) walks you from there to a game you can share. No Go or compiler needed.
+**Just want to make games?** Download the SDK for your OS from the releases: Windows zip (open `moonBASIC.exe`), Linux tarball, AppImage or Flatpak (run `moonbasic`), or macOS tarball (open `moonBASIC.app`). [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) walks you from there to a game you can share. No Go or compiler needed.
 
 ### From source
 
@@ -46,6 +46,14 @@ go build -o moon.exe ./cmd/moon
 go build -o moonsls.exe ./cmd/moonsls
 ```
 
+Linux and macOS (stages the Jolt libraries, then builds `moon` and `moonsls`; the packages each needs are in [DEVELOPMENT.md](DEVELOPMENT.md)):
+
+```sh
+sh scripts/build.sh
+```
+
+The examples below use Windows paths: on Linux and macOS run `./moon examples/spinning_cube.mb`.
+
 ### moonBASIC IDE (Neutralino + Svelte 5)
 
 Modern desktop IDE with Monaco code editor, full IntelliSense autocomplete, instant F5 run & real-time console, a debugger (breakpoints, step over/into/out, call stack, variables, watches), 790+ searchable command reference browser, symbol outline, demo gallery, and standalone game packager:
@@ -54,6 +62,8 @@ Modern desktop IDE with Monaco code editor, full IntelliSense autocomplete, inst
 .\scripts\build_ide.ps1
 .\moonbasic.exe
 ```
+
+Linux and macOS: `sh scripts/build_ide.sh`, then `./moonbasic`. The SDK for each OS and its packages (macOS `.app`, AppImage, Flatpak): [docs/RELEASE.md](docs/RELEASE.md).
 
 Projects: a folder with a `moon.json` (main script, window, scenes and assets folders, build settings). The start screen creates one from a template (Empty 3D/2D, First-person, Third-person, Platformer 2D, Top-down 2D), opens one, or reopens a recent one; F5 then runs the project's main script, and double-clicking a `.scene.json` opens it in the scene editor. See [docs/STUDIO.md](docs/STUDIO.md).
 
@@ -241,7 +251,7 @@ This workspace maps `*.mb` → language id `moonbasic` (`.vscode/settings.json`)
 - [docs/ANIMATION.md](docs/ANIMATION.md) — blend trees, phase sync, crossfades
 - [docs/MODERN_GAME_HELPERS.md](docs/MODERN_GAME_HELPERS.md) — FPS/TPS, tweens, grab / beam / projectile
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — packages and Flip
-- [docs/STATUS.md](docs/STATUS.md) — Real / Partial / not in product (**2.0.0**)
+- [docs/STATUS.md](docs/STATUS.md) — Real / Partial / not in product (**2.1.0**)
 - [docs/ROADMAP.md](docs/ROADMAP.md) — the full engine spec as a checklist: what is done, partial, and missing
 - [docs/RELEASE.md](docs/RELEASE.md) — portable `moon build` folders
 - [docs/COMPAT.md](docs/COMPAT.md) — OpenGL 3.3 required / 4.x optional

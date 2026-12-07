@@ -56,7 +56,7 @@ func (a *App) handleAPI(w http.ResponseWriter, r *http.Request) {
 	case "SelectOpenFile":
 		result, err = a.SelectOpenFile()
 	case "SelectSaveFile":
-		result, err = a.SelectSaveFile(req.DefaultName, req.Content)
+		result, err = a.SelectSaveFile(req.DefaultName, req.Content, req.Path)
 	case "SelectProjectDirectory":
 		result, err = a.SelectProjectDirectory()
 	case "GetProjectTree":

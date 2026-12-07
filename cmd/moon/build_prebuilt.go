@@ -24,6 +24,9 @@ import (
 
 const bootMagic = "MOONBOOT"
 
+// bootSidecar holds the same payload beside the binary on macOS: <binary>.boot
+const bootSidecar = ".boot"
+
 // sourceRoot is the moonBASIC source root that go build can compile from:
 // a folder with go.mod and cmd/moon, found from the working directory or the
 // running binary. Empty in the SDK.
@@ -59,7 +62,7 @@ func canCompileFromSource() (string, bool) {
 // writePrebuiltBinary writes the game binary from the running moon binary.
 func writePrebuiltBinary(o buildOpts, binPath string) error {
 	if o.targetOS != runtime.GOOS || o.targetArch != runtime.GOARCH {
-		return fmt.Errorf("moon build: this moonBASIC builds games for %s/%s only; build on the target OS, or install Go and build from the moonBASIC source (see docs/RELEASE.md)", runtime.GOOS, runtime.GOARCH)
+		return fmt.Errorf("moon build: this moonBASIC builds games for %s/%s only; build on the target OS, or with the release workflow on GitHub (docs/RELEASE.md, Other operating systems)", runtime.GOOS, runtime.GOARCH)
 	}
 	if tags := joinTags(o.prof.tags, o.tags); tags != "" {
 		fmt.Fprintf(os.Stderr, "moon build: warning: build tags %q need Go and the moonBASIC source; packaging this moon binary as it is\n", tags)
@@ -83,10 +86,17 @@ func writePrebuiltBinary(o buildOpts, binPath string) error {
 	if o.prof.headless {
 		payload.WriteString("headless=1\n")
 	}
-	raw = appendBootTrailer(raw, payload.String())
 	if err := os.MkdirAll(filepath.Dir(binPath), 0o755); err != nil {
 		return err
 	}
+	if o.targetOS == "darwin" {
+		// Bytes after a Mach-O break its code signature, so macOS gets a sidecar file.
+		if err := os.WriteFile(binPath+bootSidecar, []byte(payload.String()), 0o644); err != nil {
+			return err
+		}
+		return os.WriteFile(binPath, raw, 0o755)
+	}
+	raw = appendBootTrailer(raw, payload.String())
 	return os.WriteFile(binPath, raw, 0o755)
 }
 
@@ -114,34 +124,46 @@ func bootTrailerLen(tail []byte) (uint64, bool) {
 }
 
 // readBootTrailer fills bootScript, bootProfile, and bootHeadless from the
-// running binary's trailer, if it has one.
+// running binary's trailer, or from its .boot sidecar (macOS).
 func readBootTrailer() {
 	self, err := os.Executable()
 	if err != nil {
 		return
 	}
+	if payload, ok := trailerPayload(self); ok {
+		parseBootPayload(payload)
+	} else if raw, err := os.ReadFile(self + bootSidecar); err == nil && len(raw) <= 4096 {
+		parseBootPayload(string(raw))
+	}
+}
+
+func trailerPayload(self string) (string, bool) {
 	f, err := os.Open(self)
 	if err != nil {
-		return
+		return "", false
 	}
 	defer f.Close()
 	st, err := f.Stat()
 	if err != nil || st.Size() < 16 {
-		return
+		return "", false
 	}
 	tail := make([]byte, 16)
 	if _, err := f.ReadAt(tail, st.Size()-16); err != nil {
-		return
+		return "", false
 	}
 	n, ok := bootTrailerLen(tail)
 	if !ok || n == 0 || n > 4096 || int64(n)+16 > st.Size() {
-		return
+		return "", false
 	}
 	payload := make([]byte, n)
 	if _, err := f.ReadAt(payload, st.Size()-16-int64(n)); err != nil && err != io.EOF {
-		return
+		return "", false
 	}
-	for _, line := range strings.Split(string(payload), "\n") {
+	return string(payload), true
+}
+
+func parseBootPayload(payload string) {
+	for _, line := range strings.Split(payload, "\n") {
 		k, v, ok := strings.Cut(strings.TrimSpace(line), "=")
 		if !ok {
 			continue

@@ -56,6 +56,13 @@ func runBuild(args []string) error {
 	if o.targetOS == "wasm" {
 		return buildWasmBundle(o.src, o.outDir)
 	}
+	macApp := ""
+	if o.targetOS == "darwin" {
+		macApp, o.outDir = macAppDirs(o.outDir, o.exeName)
+		if err := os.MkdirAll(o.outDir, 0o755); err != nil {
+			return err
+		}
+	}
 	binName := o.exeName
 	if o.targetOS == "windows" {
 		binName += ".exe"
@@ -105,6 +112,12 @@ func runBuild(args []string) error {
 	if err := copyRuntimeNatives(o.outDir, o.targetOS); err != nil {
 		fmt.Fprintf(os.Stderr, "moon build: natives (%s): %v\n", o.targetOS, err)
 	}
+	if macApp != "" {
+		if err := writeMacAppInfo(macApp, o); err != nil {
+			return fmt.Errorf("moon build: %w", err)
+		}
+		binName = filepath.Base(macApp)
+	}
 	how := fmt.Sprintf("%d loose asset(s)", len(files))
 	if o.prof.pak {
 		how = fmt.Sprintf("%d asset(s) in %s", len(files), filepath.Base(pakPath))
@@ -128,8 +141,8 @@ func compileGameBinary(o buildOpts, root, binPath string) error {
 			return fmt.Errorf("moon build: %w", err)
 		}
 		defer os.Remove(syso)
-	} else if o.icon != "" {
-		fmt.Fprintln(os.Stderr, "moon build: -icon is embedded on Windows only")
+	} else if o.icon != "" && o.targetOS != "darwin" {
+		fmt.Fprintln(os.Stderr, "moon build: -icon is embedded on Windows and macOS only")
 	}
 	cmd := exec.Command("go", goBuildArgs(o, binPath)...)
 	cmd.Dir = root
@@ -146,7 +159,7 @@ func compileGameBinary(o buildOpts, root, binPath string) error {
 	cmd.Env = env
 	if err := cmd.Run(); err != nil {
 		if o.targetOS != runtime.GOOS || o.targetArch != runtime.GOARCH {
-			return fmt.Errorf("moon build: CGO cross-compile failed for %s/%s — build on that OS (see docs/RELEASE.md): %w", o.targetOS, o.targetArch, err)
+			return fmt.Errorf("moon build: CGO cross-compile failed for %s/%s — build on that OS, or with the release workflow on GitHub (docs/RELEASE.md, Other operating systems): %w", o.targetOS, o.targetArch, err)
 		}
 		return fmt.Errorf("moon build: compile: %w", err)
 	}

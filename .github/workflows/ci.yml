@@ -13,7 +13,7 @@ jobs:
         # development machine; its link needs LLVM-MinGW's libc++). With
         # MOON_REQUIRE_JOLT the physics tests fail instead of skipping if
         # Jolt drops to the fallback.
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-14]
+        os: [ubuntu-24.04, macos-15] # Ubuntu 24.04: GCC 13, which built the LTO Jolt libraries. No Linux arm64: cimgui-go 1.6 has no library for it
     runs-on: ${{ matrix.os }}
     env:
       MOON_REQUIRE_JOLT: "1"
@@ -27,7 +27,9 @@ jobs:
           go-version: "1.25"
       - name: Linux headers (GL, X11, ALSA)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev xvfb
+      - name: Stage Jolt libraries
+        run: go mod download github.com/bbitechnologies/jolt-go && go run ./internal/joltstage/cmd/stagejolt
       - name: Vet language packages
         run: go vet ./internal/lex ./internal/parse ./internal/interp ./internal/value ./internal/ast ./internal/phys2d ./internal/phys3d ./internal/netenet
       - name: Jolt on this platform
@@ -38,3 +40,18 @@ jobs:
         run: go build -o moon ./cmd/moon
       - name: Version
         run: ./moon version
+      - name: Headless run, no display
+        run: MOON_SMOKE_FRAMES=10 ./moon run -headless examples/draw2d.mb
+      - name: Windowed runs (2D, 3D, ImGui)
+        shell: bash
+        run: |
+          # Linux runners have no display: a virtual X server with Mesa's software GL
+          run=""; [ "$RUNNER_OS" = Linux ] && run="xvfb-run -a -s '-screen 0 1280x720x24'"
+          # MESA_DEBUG makes Mesa name the GL call behind any error it reports.
+          export MESA_DEBUG=1
+          fail=0
+          for e in draw2d bounce gui_demo; do
+            echo "== $e"
+            eval MOON_SMOKE_FRAMES=10 $run ./moon run examples/$e.mb || fail=1
+          done
+          exit $fail

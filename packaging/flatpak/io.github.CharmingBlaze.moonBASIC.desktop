@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=moonBASIC
+Comment=Write and run BASIC games
+Exec=moonbasic
+Icon=io.github.CharmingBlaze.moonBASIC
+Categories=Development;IDE;Game;
+Terminal=false

@@ -1,6 +1,6 @@
 # Development
 
-Public name: **moonBASIC**. Module path: `moonbasic`. CLI binary: `moon.exe`, built from `./cmd/moon`. Language server: `moonsls.exe`, built from `./cmd/moonsls`. Go 1.25+ (see `go.mod`).
+Public name: **moonBASIC**. Module path: `moonbasic`. CLI binary: `moon` (`moon.exe` on Windows), built from `./cmd/moon`. Language server: `moonsls`, built from `./cmd/moonsls`. Go 1.25+ (see `go.mod`).
 
 ## Prerequisites
 
@@ -16,11 +16,15 @@ MinGW `gcc` on `PATH`. Dist copies `libc++.dll` and `libunwind.dll` (ImGui) from
 
 ### Linux
 
-A C compiler plus OpenGL headers (`gcc`, `libgl1-mesa-dev`, `xorg-dev` on Ubuntu). Audio is Oto — no `libopenal1`.
+A C compiler plus OpenGL headers (`gcc`, `libgl1-mesa-dev`, `xorg-dev`, `libasound2-dev` on Ubuntu). Audio is Oto — no `libopenal1`. `sh scripts/build.sh` builds `moon` and `moonsls`; `sh scripts/build_ide.sh` adds the IDE (needs Node 22, `curl` and `unzip`); `sh scripts/package_sdk.sh` makes the SDK.
+
+Jolt's static libraries are built with GCC 13 link-time optimization, so link with GCC 13 (Ubuntu 24.04's default). GCC 14 and later refuse those objects: install `gcc-13` and set `CC=gcc-13 CXX=g++-13`, or build with `-tags nojolt`. `go run ./internal/joltstage/cmd/stagejolt` (part of `build.sh`) copies the libraries into `third_party/jolt/<os>_<arch>`. Linux arm64 is not supported yet: cimgui-go ships no library for it.
+
+With no display, run under a virtual one (`xvfb-run -a ./moon examples/bounce.mb`), or use `./moon run -headless game.mb` for no window at all. `MOON_SMOKE_FRAMES=10` runs ten frames and exits non-zero on GL errors, as CI does.
 
 ### macOS
 
-Xcode command-line tools. Audio is Oto — no `brew install openal-soft`.
+Xcode command-line tools. Audio is Oto — no `brew install openal-soft`. Same scripts as Linux; `package_sdk.sh` wraps the IDE in `moonBASIC.app`, and `moon build` makes a `.app` for each game. Apple silicon links Jolt; Intel Macs use the software physics fallback (jolt-go has no `darwin_amd64` library). OpenGL is Apple's 4.1 core: deprecated, but present.
 
 ## Test (no window)
 

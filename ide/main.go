@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 )
 
 //go:embed all:frontend/dist
@@ -44,7 +45,12 @@ func main() {
 		os.Exit(1)
 	}
 	origin := "http://" + ln.Addr().String() + "/"
-	cmd := exec.Command(bin, "--path="+configDir, "--url="+origin, "--load-dir-res", "--document-root=/resources/", "--enable-server", "--enable-native-api")
+	args := []string{"--path=" + configDir, "--url=" + origin, "--load-dir-res", "--document-root=/resources/", "--enable-server", "--enable-native-api"}
+	if runtime.GOOS != "windows" {
+		// Borderless move/resize is Win32 code (winctrl_windows.go); elsewhere the OS frame does it.
+		args = append(args, "--window-borderless=false")
+	}
+	cmd := exec.Command(bin, args...)
 	cmd.Dir = configDir
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -59,24 +65,39 @@ func main() {
 	}
 }
 
+// neutralinoName is the Neutralino release binary for this OS and CPU.
+func neutralinoName() string {
+	switch runtime.GOOS {
+	case "windows":
+		return "neutralino-win_x64.exe"
+	case "darwin":
+		return "neutralino-mac_universal"
+	}
+	if runtime.GOARCH == "arm64" {
+		return "neutralino-linux_arm64"
+	}
+	return "neutralino-linux_x64"
+}
+
 func findNeutralino() (string, error) {
+	name := neutralinoName()
 	var candidates []string
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Dir(exe)
 		candidates = append(candidates,
-			filepath.Join(dir, "neutralino-win_x64.exe"),
-			filepath.Join(dir, "bin", "neutralino-win_x64.exe"),
+			filepath.Join(dir, name),
+			filepath.Join(dir, "bin", name),
 		)
 	}
 	if root := findRepoRoot(); root != "" {
-		candidates = append(candidates, filepath.Join(root, "ide", "bin", "neutralino-win_x64.exe"))
+		candidates = append(candidates, filepath.Join(root, "ide", "bin", name))
 	}
 	for _, p := range candidates {
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
 			return p, nil
 		}
 	}
-	return "", fmt.Errorf("neutralino-win_x64.exe not found. Run .\\scripts\\build_ide.ps1")
+	return "", fmt.Errorf("%s not found. Run scripts/build_ide.ps1 (Windows) or scripts/build_ide.sh", name)
 }
 
 func findNeutralinoConfig() (string, error) {

@@ -131,6 +131,11 @@ func (w *World) detectModernGL() {
 	if m.caps.ready {
 		return
 	}
+	// No window, no GL context. gl.Init still succeeds on macOS, and the first
+	// GL call then crashes, so stop here (not ready: a later window probes again).
+	if w.app == nil {
+		return
+	}
 	if err := gl.Init(); err != nil {
 		fmt.Println("glmodern: gl.Init", err)
 		return

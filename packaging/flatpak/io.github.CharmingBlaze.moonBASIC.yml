@@ -1,0 +1,37 @@
+# Flatpak of the Linux SDK. Build the SDK first, then from this folder:
+#
+#   sh ../../scripts/package_sdk.sh -notar
+#   rm -rf sdk && cp -r ../../dist/moonBASIC-*-linux-amd64 sdk
+#   flatpak-builder --user --install-deps-from=flathub --repo=repo --force-clean build io.github.CharmingBlaze.moonBASIC.yml
+#   flatpak build-bundle repo moonBASIC.flatpak io.github.CharmingBlaze.moonBASIC
+#
+# GNOME 51 runtime: Neutralino's window is WebKitGTK, which the freedesktop runtime lacks.
+app-id: io.github.CharmingBlaze.moonBASIC
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: moonbasic
+finish-args:
+  - --share=ipc
+  - --socket=x11          # games open a GLFW (X11) window
+  - --socket=pulseaudio
+  - --device=dri
+  - --share=network       # enet games; the IDE talks to its window over 127.0.0.1
+  - --filesystem=home     # projects live in ~/Documents/moonBASIC Projects
+modules:
+  - name: moonbasic
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/moonbasic /app/bin
+      - cp -r sdk/. /app/lib/moonbasic/
+      - ln -s ../lib/moonbasic/moonbasic /app/bin/moonbasic
+      - install -Dm644 io.github.CharmingBlaze.moonBASIC.png /app/share/icons/hicolor/256x256/apps/io.github.CharmingBlaze.moonBASIC.png
+      - install -Dm644 io.github.CharmingBlaze.moonBASIC.desktop /app/share/applications/io.github.CharmingBlaze.moonBASIC.desktop
+    sources:
+      - type: dir
+        path: sdk
+        dest: sdk
+      - type: file
+        path: io.github.CharmingBlaze.moonBASIC.png
+      - type: file
+        path: io.github.CharmingBlaze.moonBASIC.desktop
