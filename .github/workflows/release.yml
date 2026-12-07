@@ -30,6 +30,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive # Jolt headers for internal/jolt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

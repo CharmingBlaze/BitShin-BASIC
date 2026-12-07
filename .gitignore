@@ -10,7 +10,7 @@
 !third_party/windows/*.dll
 
 # Jolt 5.4 static libs for Linux and macOS, copied from the module cache by
-# internal/joltstage. The linker also searches $GOPATH/pkg/mod.
+# internal/joltstage (go run ./internal/joltstage/cmd/stagejolt).
 third_party/jolt/linux_amd64/
 third_party/jolt/linux_arm64/
 third_party/jolt/darwin_arm64/

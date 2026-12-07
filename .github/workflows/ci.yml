@@ -28,6 +28,8 @@ jobs:
       - name: Linux headers (GL, X11, ALSA)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev
+      - name: Stage Jolt libraries
+        run: go mod download github.com/bbitechnologies/jolt-go && go run ./internal/joltstage/cmd/stagejolt
       - name: Vet language packages
         run: go vet ./internal/lex ./internal/parse ./internal/interp ./internal/value ./internal/ast ./internal/phys2d ./internal/phys3d ./internal/netenet
       - name: Jolt on this platform
