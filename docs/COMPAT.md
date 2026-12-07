@@ -14,7 +14,7 @@ Full wrappers, G3N interaction, glslang, and Gonum: [GRAPHICS.md](GRAPHICS.md). 
 
 G3N’s shaman prepends `#version 330 core` to `standard`, `mbshadow`, `mbphysical`, `mbwater`, `mbterrain`, `mbclouds`. Depth / blit shaders are 330 explicitly.
 
-If the driver cannot make a 3.3 core context, `Graphics3D` fails (same as stock G3N). Ebiten 2D does not use this context.
+If the driver cannot make a 3.3 core context, `Graphics3D` fails (same as stock G3N). `Graphics2D` needs the same context.
 
 ## Required vs optional
 

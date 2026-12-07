@@ -20,7 +20,7 @@
 | Evaluation, `Flip` yield | `internal/interp` |
 | Numbers/strings/arrays | `internal/value` |
 | 3D G3N commands | `internal/runtime/commands.go`, `world.go` |
-| 2D Ebiten commands | `internal/runtime/commands_2d.go`, `graphics2d.go` |
+| 2D commands (renderer: `internal/gfx2d`) | `internal/runtime/commands_2d.go`, `graphics2d.go` |
 | Jolt / 3D bodies | `internal/phys3d`, `commands_phys.go` |
 | Chipmunk 2D | `internal/phys2d`, `commands_phys.go` |
 | Networking | `internal/netenet`, `commands_net.go`, `net_session.go`, `net_discover.go`. Author docs in `docs/NETWORK.md` |

@@ -401,6 +401,6 @@ go build -o moonsls.exe ./cmd/moonsls
 
 Capabilities: full-document sync, parse diagnostics, hover, completion, go-to-definition and document symbols for functions in the same file. Cursor/VS Code: `.vscode/settings.json` associates `*.mb`; extension sources are in `editors/vscode`.
 
-`Graphics` / `Graphics2D` open Ebiten. `Graphics3D` opens G3N (**OpenGL 3.3 core** required; 4.x optional). Call one of them before drawing.
+`Graphics` / `Graphics2D` open a 2D window. `Graphics3D` opens G3N (both need **OpenGL 3.3 core**; 4.x optional). Call one of them before drawing.
 
 `Flip` ends the current frame (see [ARCHITECTURE.md](ARCHITECTURE.md)). Escape / `WindowShouldClose` are ignored until the first `Flip`, so `While Not Input.KeyDown(1)` enters the loop. Still call `Flip` every frame. Demos often wait `frames > 8` before `Input.KeyHit(KEY_ESCAPE)`.

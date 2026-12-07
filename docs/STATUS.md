@@ -27,7 +27,7 @@ What is wired and what is not. Classic command names still work; 2026 `Set*` / `
 | ECS (Flecs) | Real | 4.1.6. `EcsProgress` + Go-side `Position += Velocity * dt`. OOP entity handles still wrap G3N |
 | Crowd | Real | Detour paths + Detour-style adaptive velocity samples + time-to-collision sidestep + yaw. The Recast DetourCrowd C API is not linked |
 | Editor / stats | Real | ImGui overlay commands + `examples/editor.mb` (FPS, draws, chunks, jobs, transform sliders) |
-| Ebiten 2D | Real | `Graphics` / `Graphics2D`, images, sprites (sheet anim, flip, tint, layer, pivot, blend modes, parenting), camera objects (zoom, rotation, split screen, smooth follow, dead zone, bounds, shake), layered tilemaps with `LoadTiledMap`, autotiling, and per-camera culling, 2D lighting (point, cone, sun, occluder shadows), Rect/Oval/Line, font, 2D particles. No 2D skeletal animation or normal-mapped sprites |
+| 2D (OpenGL) | Real | `Graphics` / `Graphics2D`, images, sprites (sheet anim, flip, tint, layer, pivot, blend modes, parenting), camera objects (zoom, rotation, split screen, smooth follow, dead zone, bounds, shake), layered tilemaps with `LoadTiledMap`, autotiling, and per-camera culling, 2D lighting (point, cone, sun, occluder shadows), Rect/Oval/Line, font, 2D particles. No 2D skeletal animation or normal-mapped sprites |
 | Oto audio | Real | `LoadSound` / `PlaySound` / volume / pitch, `LoadMusic`, `EmitSound`. No OpenAL |
 | Physics 2D | Real | Chipmunk (`jakecoffman/cp`) — boxes, circles, polygons, capsules, kinematic bodies, collision layers and masks, sensors, one-way platforms, ray and shape casts, pin / spring / slide joints, `CreateCharacter2D` platformer controller |
 | Physics 3D | Real | Jolt on Windows / Linux amd64/arm64 / macOS ARM. **Raycast** is Jolt `CastRay`. Windows extras: native velocity/impulse, joints, CharacterVirtual **with inner body**, vehicles, CCD LinearCast, mesh/heightfield, sensors, buoyancy, Jolt cloth, hull/cylinder/compound, 6DOF grab, explode, layers, debug overlay. Linux amd64/arm64 and macOS ARM use that same native backend (vehicles, soft-body cloth, rotated shapes, joints), linked to the Jolt 5.4 libraries shipped with `jolt-go`. `-tags joltgo` keeps the older jolt-go subset. Fallback (`-tags nojolt`): sphere + box AABB rays/sweeps, Verlet cloth, overlap contacts, cone/hinge software, ray CCD, **integrated quaternion**. `PhysicsThreads n` rebuilds the Jolt job pool and the Go `PhysicsAsync` pool. |
@@ -77,7 +77,7 @@ What is wired and what is not. Classic command names still work; 2026 `Set*` / `
 | OpenAL | Replaced by Oto |
 | DetourCrowd C API | go-detour does not ship it. Crowd ticks use a Go adaptive sampler with the same shape as DetourCrowd |
 | flywave/go-geo (full) | PROJ + GEOS CGO; we keep a pure-Go subset (`docs/GEO.md`) |
-| Raylib command registry | `App.Open`, `Draw.Text`, `Render.*`, `Model.*`, and the rest of that checklist. This runtime keeps G3N, Ebiten, and its own command names |
+| Raylib command registry | `App.Open`, `Draw.Text`, `Render.*`, `Model.*`, and the rest of that checklist. This runtime keeps G3N, its own 2D renderer, and its own command names |
 
 ## Build
 

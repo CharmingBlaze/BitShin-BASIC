@@ -14,7 +14,7 @@ Dotted topic names call these same commands: `Math.Abs`, `String.Upper`, `Input.
 | --- | --- |
 | `Graphics3D w, h [, depth, mode]` | G3N window. `mode` 1 = fullscreen |
 | `GraphicsApp [w, h [, depth, mode]]` | `Graphics3D` with defaults 960×640, then a camera. `GraphicsUI` is the same call |
-| `Graphics2D w, h` / `Graphics w, h` | Ebiten window |
+| `Graphics2D w, h` / `Graphics w, h` | 2D window (OpenGL 3.3) |
 | `AppTitle s$` | Window title |
 | `EndGraphics` | Request quit |
 | `SetBuffer BackBuffer()` | No-op (classic) |
@@ -323,7 +323,7 @@ Weighted clip mixing by a parameter, plus timed state changes. Layers from `SetA
 | `PickedEntity()`, `PickedX/Y/Z()` | Last hit (`Raycast`, `GrabPick`, `PlaceAtRay`, projectile impact) |
 | `PlaceAtRay src, dest [, maxDist]` | Move `dest` to the hit (or max range). Alias `RayPlace`. Default range 40 |
 
-## 2D (Ebiten)
+## 2D
 
 `LoadImage file$`, `CreateImage w, h`  
 `DrawImage img, x, y`  
@@ -548,7 +548,7 @@ SetEmitterSize(bits, 0.12, 0.04)
 
 The GPU-only setters do nothing on a CPU emitter, so a script can keep them when it switches back. Demo: `examples/gpu_particles.mb`.
 
-### 2D (Ebiten)
+### 2D
 
 `CreateEmitter2D([parentSprite])`  
 `Particle2DRate` `Particle2DMax` `Particle2DLife` `Particle2DSpeed` `Particle2DSize` `Particle2DColor`  
@@ -714,7 +714,7 @@ With `SetWorldShift` on, the world moves under you past 4 km, so `EntityX` and `
 
 See `examples/math.mb`.
 
-## Audio (Ebiten / Oto)
+## Audio (Oto)
 
 `LoadSound file$` (`.wav` / `.ogg` / `.mp3` / `.flac`), `PlaySound`, `LoopSound`, `PauseSound`, `ResumeSound`, `StopSound` (same hold as pause), `FreeSound`  
 `SetSoundVolume s, n` `SetSoundPitch s, n` (1 = normal, applied to a voice already playing)  

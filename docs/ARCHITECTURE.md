@@ -7,7 +7,7 @@
          Flip  → yield
          other → runtime.World.Call
                     ├─ G3N app loop          (Graphics3D)
-                    ├─ Ebiten RunGame        (Graphics2D)
+                    ├─ gfx2d on that window  (Graphics2D)
                     ├─ phys3d (Jolt/fallback)
                     ├─ phys2d (Chipmunk)
                     ├─ netenet (ENet/UDP)
@@ -31,7 +31,7 @@
 Then:
 
 - **3D:** local `g3nHost.Run` (GLFW + renderer, no G3N OpenAL `app.App`) — each frame resumes the interpreter until the next `Flip`, then: flush job GL uploads, tick stream/terrain/water/instances/probes, render shadows, optional **planar water FBO**, G3N scene (optionally into a **PostFX** color FBO), fullscreen blit, ImGui. Extra windows (`CreateWindow`) share that **OpenGL 3.3** context: the scene is drawn to a texture on the main context, then blit + swap on the extra GLFW window. Extra windows hint `ContextVersion 3,3` — never 4.5.
-- **2D:** `ebiten.RunGame` — `Update` resumes until `Flip`; `Draw` paints the clear color, immediate draw list, then sprites.
+- **2D:** the same GLFW window and OpenGL 3.3 core context, with no 3D scene. Each frame paints the clear color, immediate draw list, particles, then sprites into a screen image with `internal/gfx2d` (batched: one upload and draw call per texture, target, clip, or blend change), and scales it into the window.
 
 A normal `While Not Input.KeyDown(1) … Flip Wend` **is** the game loop. Escape and `WindowShouldClose` are false until the first `Flip` (window create used to inject a phantom Esc). Still call `Flip` every frame. `Flip` is not allowed inside `Function`.
 
@@ -44,7 +44,8 @@ A normal `While Not Input.KeyDown(1) … Flip Wend` **is** the game loop. Escape
 | `internal/ast` | Statements and expressions |
 | `internal/interp` | Frames for `While`/`For`/`Function`; host builtins |
 | `internal/value` | Number / string / array |
-| `internal/runtime` | Command tables, input, G3N, Ebiten, `glmodern.go` |
+| `internal/runtime` | Command tables, input, G3N, 2D, `glmodern.go` |
+| `internal/gfx2d` | 2D renderer: images, sub-images, render targets, blend modes, shapes, glyph-atlas text, on GL 3.3 core |
 | `internal/mathx` | Gonum numerics + math32 convert (not a G3N replace) |
 | `internal/geo` | Pure-Go Web Mercator / tiles / GeoJSON (not full flywave/go-geo) |
 | `internal/glslang` | GLSL validate; SPIR-V if `glslangValidator` on PATH |
@@ -60,7 +61,7 @@ A normal `While Not Input.KeyDown(1) … Flip Wend` **is** the game loop. Escape
 Exactly one display mode per process:
 
 - `Graphics3D` sets `mode2D = false` and creates the G3N window immediately.
-- `Graphics2D` / `Graphics` sets `mode2D = true`; the Ebiten window starts in `Loop`.
+- `Graphics2D` / `Graphics` sets `mode2D = true` and creates the same window, with no scene.
 
 `HasGraphics()` is true after either call. Console programs (`Print` only) never call them and exit after the first `Run`.
 
@@ -69,7 +70,6 @@ Exactly one display mode per process:
 | Role | Module | Why |
 | --- | --- | --- |
 | 3D | `github.com/g3n/engine` v0.2.0 | Upstream is more recently pushed than personal forks |
-| 2D | `github.com/hajimehoshi/ebiten/v2` | Standard Go 2D engine |
 | 3D physics | `github.com/bbitechnologies/jolt-go` v0.8.4 | Native Jolt via `internal/jolt` on Windows, Linux amd64/arm64, and macOS ARM. Linux/macOS link that module's `libJolt`. Software fallback otherwise and with `-tags nojolt` |
 | 2D physics | `github.com/jakecoffman/cp/v2` v2.4.0 | Maintained Chipmunk port, no CGO (`go-zero/go-chipmunk` is abandoned) |
 | Net | `github.com/codecat/go-enet` | Optional via `-tags enet` |
@@ -99,4 +99,4 @@ Terrain and world-stream follow that path. Water Gerstner is a vertex shader on 
 
 ## Adding a backend hook
 
-Implement the small interface (`phys3d.World`, `netenet.Host`) and keep the Blitz command names stable. Do not teach the interpreter about G3N or Ebiten types.
+Implement the small interface (`phys3d.World`, `netenet.Host`) and keep the Blitz command names stable. Do not teach the interpreter about G3N or gfx2d types.

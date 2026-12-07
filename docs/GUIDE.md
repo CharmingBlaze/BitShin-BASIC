@@ -179,7 +179,7 @@ One program has one display mode.
 | | 3D | 2D |
 | --- | --- | --- |
 | Open | `Graphics3D w, h` | `Graphics2D w, h` (or `Graphics`) |
-| Window | G3N, OpenGL 3.3 | Ebiten |
+| Window | G3N, OpenGL 3.3 | OpenGL 3.3, same window |
 | Objects | meshes, cameras, lights | sprites, tilemaps, `Rect` |
 | Step | `UpdateWorld` | `UpdateWorld` |
 | Draw | `RenderWorld` | `Cls`, then draw calls |
@@ -361,7 +361,7 @@ Wend
 
 ## A 2D jump
 
-2D uses Ebiten. `Graphics2D` and `Graphics3D` do not share a window. `Physics2D` turns Chipmunk on, and `Gravity2D 0, 900` is pixels per second squared. The sprite and the body are one handle: `CreateCharacter2D player, 24, 48` follows that sprite. `MoveCharacter2D` wants `-1` to `1` every frame, and `UpdateWorld` writes the body back onto the sprite. `Cls` clears the screen shapes. The sprite itself is drawn by the 2D world. Ledges, a one-way platform, and a sensor are `examples/platformer2d_physics.mb`.
+2D draws with OpenGL in the same kind of window as 3D, without a 3D scene. `Physics2D` turns Chipmunk on, and `Gravity2D 0, 900` is pixels per second squared. The sprite and the body are one handle: `CreateCharacter2D player, 24, 48` follows that sprite. `MoveCharacter2D` wants `-1` to `1` every frame, and `UpdateWorld` writes the body back onto the sprite. `Cls` clears the screen shapes. The sprite itself is drawn by the 2D world. Ledges, a one-way platform, and a sensor are `examples/platformer2d_physics.mb`.
 
 ```basic
 Graphics2D 800, 480

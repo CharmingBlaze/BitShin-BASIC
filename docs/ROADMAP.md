@@ -5,7 +5,7 @@ The full moonBASIC engine specification as a checklist, marked against the code 
 moonBASIC is four products:
 
 1. **moonBASIC language:** the BASIC dialect, interpreter, and `moon compile` native compiler.
-2. **Moon Engine:** the 2D/3D runtime (G3N on OpenGL 3.3, Ebiten 2D, Jolt 3D physics, Chipmunk 2D physics, Oto audio).
+2. **Moon Engine:** the 2D/3D runtime (G3N on OpenGL 3.3, OpenGL 2D, Jolt 3D physics, Chipmunk 2D physics, Oto audio).
 3. **Moon Studio:** the IDE (`moonBASICIDE.exe`, `ide/`).
 4. **Moon Builder:** `moon build`, `moon compile`, packaging, and export.
 
@@ -863,7 +863,7 @@ Plugins, visual shader editor, visual scripting, networking beyond hosted rooms 
 - [x] CreateMenu — ImGui `guibeginmenubar`/`guimenu`/`guimenuitem`, popups `guiopenpopup`
 - [ ] CreateInventory — Missing
 - [ ] CreateHUD — **Partial:** `hudprint` text overlay only
-- Also: `guitree`, `guiheader`, `guicolor`, `guidrag`, `guipickfile`; Gui*/G3N widgets require 3D mode, not Ebiten 2D.
+- Also: `guitree`, `guiheader`, `guicolor`, `guidrag`, `guipickfile`; Gui*/G3N widgets require 3D mode, not 2D.
 
 #### UI capabilities
 - [x] Anchoring — `GuiAnchor` places the next ImGui window; `SetWidgetAnchor e, ax, ay` pins a G3N widget to a fraction of the window
