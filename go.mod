@@ -52,4 +52,7 @@ require (
 	golang.org/x/text v0.29.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 )
+
 replace github.com/g3n/engine => ./third_party/g3n
+
+replace github.com/go-gl/glfw/v3.3/glfw => ./third_party/go-gl-glfw

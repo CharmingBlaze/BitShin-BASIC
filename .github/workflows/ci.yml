@@ -13,7 +13,7 @@ jobs:
         # development machine; its link needs LLVM-MinGW's libc++). With
         # MOON_REQUIRE_JOLT the physics tests fail instead of skipping if
         # Jolt drops to the fallback.
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15] # Ubuntu 24.04: GCC 13, which built the LTO Jolt libraries
+        os: [ubuntu-24.04, macos-15] # Ubuntu 24.04: GCC 13, which built the LTO Jolt libraries. No Linux arm64: cimgui-go 1.6 has no library for it
     runs-on: ${{ matrix.os }}
     env:
       MOON_REQUIRE_JOLT: "1"

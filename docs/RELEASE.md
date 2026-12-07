@@ -24,11 +24,11 @@ Cross-compiling CGO usually **fails** without a target toolchain; `moon build` n
 
 ## Other operating systems
 
-moonBASIC runs on Windows (amd64), Linux (amd64, arm64), and macOS (Apple silicon). On Intel Macs, Jolt has no library, so 3D physics uses the built-in fallback engine automatically (the same one `-tags nojolt` picks).
+moonBASIC runs on Windows (amd64), Linux (amd64), and macOS (Apple silicon and Intel). Linux arm64 waits on cimgui-go, which ships no ImGui library for it. On Intel Macs, Jolt has no library, so 3D physics uses the built-in fallback engine automatically (the same one `-tags nojolt` picks).
 
 Every target compiles on its own OS, because the runtime is CGO (GLFW, ImGui, Jolt). Three ways to get a build for an OS you are not on:
 
-- **The release workflow.** `.github/workflows/release.yml` builds the SDK and the sample games on Windows, Linux amd64 and arm64, and macOS runners, and the Linux Flatpak. Open the repository on GitHub, **Actions → release → Run workflow**. To build your own game for every OS, put its script in the **game** box (`games/hunter/main.mb`). A pushed `v*` tag runs it too. The builds are the run's artifacts.
+- **The release workflow.** `.github/workflows/release.yml` builds the SDK and the sample games on Windows, Linux, and macOS (Apple silicon and Intel) runners, and the Linux Flatpak. Open the repository on GitHub, **Actions → release → Run workflow**. To build your own game for every OS, put its script in the **game** box (`games/hunter/main.mb`). A pushed `v*` tag runs it too. The builds are the run's artifacts.
 - **A machine or VM** with that OS, Go, and a C compiler, then `moon build game.mb` there.
 - **Linux from source**: GCC 13, because the Jolt libraries from jolt-go are built with GCC 13 link-time optimization and another GCC refuses to link them (Ubuntu 24.04 has it; elsewhere install `g++-13` and set `CC=gcc-13 CXX=g++-13`). Then `sudo apt install libgl1-mesa-dev xorg-dev libasound2-dev` (Debian/Ubuntu), then `sh scripts/build.sh` for `moon` and `moonsls`, `sh scripts/build_ide.sh` for the IDE, `sh scripts/package_sdk.sh` for the SDK folder and `.tar.gz`. macOS needs only the Xcode command line tools.
 
