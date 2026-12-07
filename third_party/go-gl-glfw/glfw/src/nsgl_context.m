@@ -314,6 +314,14 @@ GLFWbool gogl__glfwCreateContextNSGL(_GLFWwindow* window,
         [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs];
     if (window->context.nsgl.pixelFormat == nil)
     {
+        // moonBASIC: no hardware-accelerated format (a VM, a remote session):
+        // drop that requirement, so Apple's software renderer (GL 4.1 core) can serve
+        attribs[0] = NSOpenGLPFAAllowOfflineRenderers;
+        window->context.nsgl.pixelFormat =
+            [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs];
+    }
+    if (window->context.nsgl.pixelFormat == nil)
+    {
         gogl__glfwInputError(GLFW_FORMAT_UNAVAILABLE,
                         "NSGL: Failed to find a suitable pixel format");
         return GLFW_FALSE;

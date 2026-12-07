@@ -179,6 +179,11 @@ func (w *World) createExtraWindow(width, height int, title string) (int, error) 
 	glfw.WindowHint(glfw.Focused, glfw.False)
 	nw, err := glfw.CreateWindow(width, height, title, nil, share)
 	if err != nil {
+		// Not every GPU (or Mac) offers 8x MSAA: try again without it
+		glfw.WindowHint(glfw.Samples, 0)
+		nw, err = glfw.CreateWindow(width, height, title, nil, share)
+	}
+	if err != nil {
 		return 0, fmt.Errorf("CreateWindow: %w", err)
 	}
 	nw.SetShouldClose(false)

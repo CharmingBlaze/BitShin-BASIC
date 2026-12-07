@@ -347,7 +347,8 @@ func CreateWindow(width, height int, title string, monitor *Monitor, share *Wind
 
 	w := C.gogl_glfwCreateWindow(C.int(width), C.int(height), t, m, s)
 	if w == nil {
-		return nil, acceptError(APIUnavailable, VersionUnavailable)
+		// moonBASIC: FormatUnavailable too, so no pixel format is an error, not a "report this bug" panic
+		return nil, acceptError(APIUnavailable, VersionUnavailable, FormatUnavailable)
 	}
 
 	wnd := &Window{data: w}

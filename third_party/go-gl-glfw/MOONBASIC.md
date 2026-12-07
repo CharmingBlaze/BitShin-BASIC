@@ -6,6 +6,13 @@ Ebiten's own GLFW on Linux and macOS: `glfw*` and `_glfw*` became `gogl_…`, th
 `go…CB` callbacks `gogl_go…CB`, and the Cocoa classes `GLFW…` `GoglGLFW…`.
 The Go API is unchanged.
 
+Two fixes on top, marked `moonBASIC:` in the source:
+- `glfw/src/nsgl_context.m`: when macOS has no hardware-accelerated OpenGL
+  pixel format (a VM, a remote session), retry without that requirement so
+  Apple's software renderer can serve.
+- `window.go`: `CreateWindow` returns `FormatUnavailable` as an error instead
+  of printing "Please report this bug in the Go package".
+
 To redo it on a new version, copy the module here and run the same renames
 (`\b(_glfw\w*|glfw[A-Z]\w*|go\w+CB)\b` and the `@interface GLFW…` classes)
 over its .c, .h, .m, and .go files.
